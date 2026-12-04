@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV ATS — Mariame CONDÉ</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0d1117;
+  --ink2: #3d4451;
+  --ink3: #6b7280;
+  --paper: #ffffff;
+  --bg: #f0f2f5;
+  --accent: #1d6fa4;
+  --accent2: #e8f2fa;
+  --green: #14a86b;
+  --red: #e03131;
+  --warn: #f08c00;
+  --border: #dde1e7;
+  --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--ink);
+  color: white;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.topbar-brand .logo {
+  width: 32px; height: 32px; background: var(--accent);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; letter-spacing: -0.5px; color: white;
+}
+.topbar-brand span { font-weight: 600; font-size: 15px; letter-spacing: 0.3px; }
+.topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  padding: 9px 18px; border-radius: 8px; font-family: inherit;
+  font-size: 13px; font-weight: 600; cursor: pointer; border: none;
+  transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-ghost { background: rgba(255,255,255,0.1); color: white; }
+.btn-ghost:hover { background: rgba(255,255,255,0.18); }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.1); }
+.btn-success { background: var(--green); color: white; }
+.btn-success:hover { filter: brightness(1.1); }
+
+/* ── SIDEBAR CONTROLS ── */
+.sidebar {
+  background: var(--paper);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--ink3); margin-bottom: 10px;
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--ink2); }
+.field input, .field select, .field textarea {
+  padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--ink);
+  background: #f8f9fb; transition: border-color 0.15s;
+  resize: vertical;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29,111,164,0.12);
+  background: white;
+}
+
+/* Score ATS */
+.card { background: var(--paper); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.score-card { background: var(--accent2); border-color: rgba(29,111,164,0.2); }
+.score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.score-num { font-size: 26px; font-weight: 800; }
+.score-bar-bg { height: 8px; background: rgba(0,0,0,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+.score-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+.kw-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.kw-chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 500; }
+.kw-found { background: #d3f9e8; color: #0a6640; }
+.kw-miss { background: #ffe3e3; color: #9b2020; }
+
+/* ── MAIN: aperçu + onglets ── */
+.main-area { display: flex; flex-direction: column; overflow: hidden; }
+.tabs {
+  display: flex; gap: 2px; padding: 16px 24px 0;
+  background: var(--bg); border-bottom: 2px solid var(--border);
+}
+.tab {
+  padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border-radius: 8px 8px 0 0; border: none; background: transparent;
+  color: var(--ink3); transition: all 0.15s; position: relative; bottom: -2px;
+  border-bottom: 2px solid transparent;
+}
+.tab.active { background: var(--paper); color: var(--accent); border-color: var(--accent); border-bottom-color: var(--paper); }
+.tab:hover:not(.active) { color: var(--ink); background: rgba(255,255,255,0.6); }
+
+.preview-area {
+  flex: 1; overflow-y: auto; overflow-x: auto;
+  background: var(--bg); padding: 28px;
+  display: flex; justify-content: center;
+}
+
+/* ── PAGE A4 - FORMAT DOCX (CLASSIC/FINANCE) ── */
+.a4 {
+  background: white;
+  width: 210mm;
+  min-height: 297mm;
+  max-height: 297mm;
+  overflow: hidden;
+  padding: 18mm 20mm; /* Marges classiques Word */
+  box-shadow: 0 8px 40px rgba(0,0,0,0.13);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* <-- C'EST ICI QUE TOUTE LA PAGE SE REMPLIT */
+  flex-shrink: 0;
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+/* En-tête centré type DOCX */
+.cv-header-classic {
+  text-align: center;
+}
+.cv-title-classic {
+  font-size: 18px; /* <-- TAILLE IDENTIQUE AUX SECTIONS */
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.cv-name-classic {
+  font-size: 32px; /* Nom très grand pour ressortir */
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+.cv-contact-classic {
+  font-size: 14px; /* Agrandit les infos de contact */
+  color: var(--ink2);
+  line-height: 1.6;
+}
+
+/* Titres de sections */
+.cv-section-classic {
+  margin-bottom: 0px; /* Géré par le space-between global */
+}
+.cv-section-title-classic {
+  font-size: 18px; /* <-- TAILLE IDENTIQUE AU TITRE DU POSTE */
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--border); /* Trait un peu plus épais */
+  padding-bottom: 5px;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* Texte standard */
+.cv-text {
+  font-size: 14px; /* Agrandit pour remplir l'espace */
+  line-height: 1.6;
+  color: var(--ink);
+  text-align: justify;
+}
+
+/* Lignes d'expérience et formation */
+.cv-line-item {
+  margin-bottom: 12px; /* Plus d'espace entre les expériences */
+}
+.cv-line-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 15px; /* Les sous-titres d'expériences bien visibles */
+  margin-bottom: 5px;
+}
+.cv-line-title {
+  font-weight: 700;
+  color: var(--ink);
+}
+.cv-line-date {
+  font-weight: 600;
+  color: var(--ink3);
+}
+.cv-line-desc {
+  font-size: 14px; /* Les descriptions agrandies (11px -> 14px) */
+  color: var(--ink2);
+  line-height: 1.5;
+}
+
+/* Highlight ATS */
+.hl { background: rgba(29,111,164,0.15); color: var(--ink); font-weight: 700; border-radius: 2px; padding: 0 2px; }
+.kw-injected { color: var(--accent); font-weight: 600; }
+
+/* ── LETTRE ── */
+.lm-page { 
+  font-size: 14px; /* Lettré agrandie également */
+  line-height: 1.7; 
+  color: var(--ink); 
+  justify-content: flex-start !important; /* Pour ne pas étirer la signature tout en bas */
+}
+.lm-sender { margin-bottom: 30px; font-size: 14px; }
+.lm-recipient { text-align: right; margin-bottom: 30px; font-size: 14px; font-weight: 600; }
+.lm-date { text-align: right; margin-bottom: 30px; font-size: 13px; color: var(--ink3); font-style: italic; }
+.lm-subject { font-weight: 700; margin-bottom: 30px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.lm-body p { margin-bottom: 18px; text-align: justify; font-size: 14px; }
+.lm-sign { margin-top: 40px; text-align: right; font-weight: 700; font-size: 16px; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px);
+  padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 13.5px;
+  color: white; z-index: 9999; opacity: 0; pointer-events: none;
+  transition: all 0.35s cubic-bezier(.4,0,.2,1);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Responsive UI */
+@media (max-width: 900px) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+  .sidebar { max-height: 50vh; }
+  .preview-area { padding: 16px; }
+}
+
+/* ========================================================= */
+/* --- MODE IMPRESSION (GÉNÉRATION PDF ATS-FRIENDLY) ---     */
+/* ========================================================= */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { background: white; padding: 0; margin: 0; display: block; }
+  .topbar, .sidebar, .tabs, #toast { display: none !important; }
+  .main-area { display: block; }
+  .preview-area { background: transparent; padding: 0; display: block; overflow: visible; }
+  .a4 {
+    box-shadow: none !important; margin: 0 !important;
+    padding: 15mm 20mm !important; 
+    width: 100%; height: 100%; max-height: none; page-break-after: always;
+  }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="logo">MC</div>
+    <span>Générateur CV Finance ATS — Mariame CONDÉ</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="analyzeATS()">🔍 Analyser ATS</button>
+    <button class="btn btn-primary" id="btn-export" onclick="generatePDF()">📥 Imprimer / PDF</button>
+  </div>
+</header>
+
+<aside class="sidebar">
+
+  <div>
+    <div class="section-label">Ciblage</div>
+    <div class="field">
+      <label>Profil / Poste</label>
+      <select id="profileSelect" onchange="loadProfile()">
+        <option value="cabinet">Cabinet Expertise / Audit</option>
+        <option value="entreprise">Contrôle de Gestion / Finance</option>
+        <option value="junior">Comptable Junior</option>
+        <option value="assistante">Assistante Comptable PME</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Durée alternance</label>
+      <select id="durationSelect" onchange="updateDuration()">
+        <option value="12 à 24 mois">12 à 24 mois (Flexible)</option>
+        <option value="12 mois">12 mois</option>
+        <option value="24 mois">24 mois</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Personnalisation</div>
+    <div class="field">
+      <label>Entreprise ciblée (Lettre)</label>
+      <input type="text" id="companyName" placeholder="Ex : KPMG, Deloitte…" oninput="updateLM()">
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Nom du recruteur (Lettre)</label>
+      <input type="text" id="recruiterName" placeholder="Mme Dupont" oninput="updateLM()">
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Titre du poste (En-tête CV)</label>
+      <input type="text" id="jobTitle" oninput="updateTitle()">
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Accroche CV (Informations)</label>
+      <textarea id="profileText" rows="6" oninput="updateProfil()"></textarea>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Analyse ATS</div>
+    <div class="field">
+      <label>Offre d'emploi (texte brut)</label>
+      <textarea id="jobDesc" rows="5" placeholder="Collez l'annonce ici…"></textarea>
+    </div>
+    <button class="btn btn-primary" style="margin-top:8px;width:100%;justify-content:center;" onclick="analyzeATS()">🔍 Lancer l'analyse</button>
+
+    <div id="score-block" style="display:none;margin-top:14px;">
+      <div class="card score-card">
+        <div class="score-header">
+          <div>
+            <div class="section-label" style="margin-bottom:2px;">Score ATS</div>
+            <div class="score-num" id="score-num">0%</div>
+          </div>
+          <div id="score-emoji" style="font-size:32px;">🤔</div>
+        </div>
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" id="score-bar" style="width:0%;background:var(--accent);"></div>
+        </div>
+        <div style="font-size:11px;color:var(--ink2);margin-bottom:6px;font-weight:600;">✅ Trouvés dans le CV</div>
+        <div class="kw-list" id="kw-found"></div>
+        <div style="font-size:11px;color:var(--ink2);margin-top:10px;margin-bottom:6px;font-weight:600;">❌ Manquants</div>
+        <div class="kw-list" id="kw-miss"></div>
+        <button id="btn-inject" class="btn btn-success" style="margin-top:12px;width:100%;justify-content:center;display:none;" onclick="injectKeywords()">✨ Intégrer les mots-clés manquants</button>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<main class="main-area">
+  <div class="tabs">
+    <button class="tab active" id="tab-cv" onclick="switchTab('cv')">📄 CV (Format Classic)</button>
+    <button class="tab" id="tab-lm" onclick="switchTab('lm')">✉️ Lettre</button>
+  </div>
+
+  <div class="preview-area">
+
+    <div class="a4" id="cv-page">
+
+      <div class="cv-header-classic">
+        <div class="cv-title-classic" id="cv-title-line">ALTERNANTE COMPTABLE UNIQUE</div>
+        <div class="cv-name-classic">Mariame CONDÉ</div>
+        <div class="cv-contact-classic">
+          Aubervilliers (93300) | 06 52 63 53 40 | mariamakorela@gmail.com | linkedin.com/in/mariame-conde | <span id="header-dispo">Disponible en Janvier</span>
+        </div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">PROFIL</div>
+        <p class="cv-text" id="cv-profil"></p>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">FORMATION</div>
+        <!--
+        <div class="cv-line-item">
+          <div class="cv-line-header">
+            <span class="cv-line-title">Master CCA  – Sup'Expertise (Paris)</span>
+            <span class="cv-line-date">À partir de Sept. 2026</span>
+          </div>
+          <div class="cv-line-desc">Finance | Management & Contrôle de gestion | Anglais des affaires |... </div>
+        </div>
+    -->
+        <div class="cv-line-item">
+            <div class="cv-line-item">
+          <div class="cv-line-header">
+            <span class="cv-line-title">DESG  - INSECC </span>
+            <span class="cv-line-date">2026 - 2027</span>
+          </div>
+          <div class="cv-line-header">
+            <span class="cv-line-title">Diplôme de Comptabilité et Gestion </span>
+            <span class="cv-line-date">2025 – 2027</span>
+          </div>
+          <div class="cv-line-desc">Comptabilité approfondie |Fiscalité| Finance d'entreprise | ...</div>
+        </div>
+
+        <div class="cv-line-item">
+          <div class="cv-line-header">
+            <span class="cv-line-title">Licence Droit Économie Gestion -  Université de Haute-Alsace</span>
+            <span class="cv-line-date">2022 – 2025</span>
+          </div>
+        </div>
+
+        <div class="cv-line-item">
+          <div class="cv-line-header">
+            <span class="cv-line-title">Licence Comptabilité de Gestion - Univ. Générale Lansana Conté Sonfonia</span>
+            <span class="cv-line-date">2019–2022</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">COMPÉTENCES</div>
+        <div id="cv-skills" class="cv-text"></div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">EXPÉRIENCES PROFESSIONNELLES</div>
+        <div id="cv-exps"></div>
+      </div>
+
+    </div><div class="a4 lm-page" id="lm-page" style="display:none;">
+      <div class="lm-sender">
+        <strong style="font-size:14px;">Mariame CONDÉ</strong><br>
+        Aubervilliers (93300)<br>
+        06 52 63 53 40<br>
+        mariamakorela@gmail.com
+      </div>
+      <div class="lm-recipient" id="lm-recip">
+        À l'attention de l'équipe recrutement<br>
+        <strong>[Entreprise]</strong>
+      </div>
+      <div class="lm-date" id="lm-date"></div>
+      <div class="lm-subject">
+        Objet : Candidature — <span id="lm-job-title">Alternance Master CCA</span>
+        (<span class="dur-span">12 à 24 mois</span>)
+      </div>
+      <div class="lm-body">
+        <p id="lm-salut">Madame, Monsieur,</p>
+        <p>Admise en Master CCA à Sup'Expertise pour la rentrée de septembre 2026, je recherche une alternance de <strong class="dur-span">12 à 24 mois</strong> sur un rythme de 3 jours entreprise / 2 jours école. Motivée par l'excellence de <strong class="lm-co">[Entreprise]</strong>, je souhaite y apporter ma rigueur et consolider mon expertise financière.</p>
+        <p id="lm-para2"></p>
+        <p>Mon double diplôme et ma préparation intensive au DCG m'ont permis d'acquérir un socle technique solide : maîtrise de SAGE 100, EBP Compta et Excel Avancé (TCD, tableaux de bord). Mon expérience associative au Secours Populaire — où j'assurais la gestion quotidienne de la trésorerie et la transparence des comptes — a renforcé mon sens des responsabilités et ma discrétion. Intégrer <strong class="lm-co">[Entreprise]</strong> représente l'opportunité de mettre ces atouts au service de vos équipes tout en bénéficiant d'un encadrement formateur.</p>
+        <p>Je me tiens disponible pour un entretien à votre convenance. Dans cette attente, je vous adresse, <span id="lm-salut-end">Madame, Monsieur</span>, mes salutations respectueuses.</p>
+      </div>
+      <div class="lm-sign">Mariame CONDÉ</div>
+    </div>
+
+  </div></main>
+
+<script>
+/* ── DATA ── */
+// Format de données adapté pour générer du texte séparé par des " | "
+const PROFILES = {
+  cabinet: {
+    title: "ALTERNANTE MASTER CCA – AUDIT ET EXPERTISE COMPTABLE",
+    profil: "Admise en Master CCA à Sup'Expertise, je possède un socle technique solide forgé lors d'une préparation intensive au DCG. Fiable, analytique et rigoureuse, je suis particulièrement motivée pour gérer la tenue comptable, participer aux missions de révision et consolider mon expertise au sein de votre cabinet pour une alternance de 12 à 24 mois.",
+    skills: [
+      { cat: "Comptabilité", items: "Saisie des écritures comptables | Lettrage des comptes | Rapprochements bancaires | Révision des comptes | Comptabilité générale & Tiers" },
+      { cat: "Fiscalité", items: "Déclarations fiscales et sociales | TVA | Taxe sur les salaires | CSG / CRDS " },
+      { cat: "Outils", items: "Excel : formules (SI, RECHERCHEV), tableaux croisés dynamiques | Logiciels : SAGE 100, EBP Compta , Odoo, Rentman" },
+      { cat: "Soft Skills & ", items: "Rigueur | Organisation | Autonomie | Sens des responsabilités " },
+      { cat: "Langues", items: "Anglais (Niveau B1) "}
+    ],
+    exps: [
+       { role: "Stagiaire Assistante Comptable", co: "WeRise", date: "Sept 2026 – Déc 2026", 
+        desc: "Révision des comptes | Rapprochements | Gestion des flux | Comptabilité analytique | Analyse de rentabilité  |Déclaration de TVA | Fiabilisation des données et automatisation des procédures"
+      },
+      
+      { role: "Stagiaire Assistante Comptable", co: "Gui-co pres BTP SA", date: "Février 2022 – Mai 2022", 
+        desc: "Gestion de la comptabilité tiers (clients/fournisseurs) | Réduction des erreurs de saisie de 15% | Préparation des éléments pour les déclarations de TVA, taxes sur les salaires et CSG/CRDS | Optimisation des flux financiers pour la direction" },
+      { role: "Adjointe Trésorière & Bénévole", co: "Secours Populaire", date: "Mars 2024 – Mai 2024", 
+        desc: "Gestion des encaissements et décaissements | Contrôle quotidien des flux financiers | Suivi de la trésorerie et de la liquidité | Reporting financier assurant la transparence des comptes de l'association" }
+    ],
+    lmP2: "Consciente de l'exigence requise en cabinet, je souhaite mettre à profit ma pratique de la comptabilité tiers et des déclarations fiscales acquise en stage. Opérationnelle sur SAGE et EBP, je suis prête à accompagner vos collaborateurs sur la tenue des dossiers et les missions de révision pour une durée de <strong class='dur-span'>12 à 24 mois</strong>."
+  },
+  entreprise: {
+    title: "ALTERNANTE MASTER CCA – CONTRÔLE DE GESTION ET FINANCE",
+    profil: "Admise en Master CCA à Sup'Expertise, je maîtrise l'analyse financière, l'élaboration de budgets et les outils de reporting (Excel Avancé, SAGE 100). Rigoureuse et dotée d'un fort esprit d'analyse, je recherche une alternance de 12 à 24 mois pour accompagner le pilotage financier de votre entreprise de manière autonome.",
+    skills: [
+      { cat: "Analyse & Trésorerie", items: "Élaboration des budgets | Suivi de trésorerie | Optimisation des flux financiers | Contrôle de gestion | Décisions d'investissement" },
+      { cat: "Comptabilité", items: "Saisie des écritures comptables | Rapprochements bancaires | Gestion des comptes clients et fournisseurs" },
+      { cat: "Outils", items: "Excel : formules avancées, TCD, élaboration de tableaux de bord | Logiciels : SAGE 100, EBP Compta" },
+       { cat: "Soft Skills & ", items: "Rigueur | Organisation | Autonomie | Sens des responsabilités " },
+      { cat: "Langues", items: "Anglais (Niveau B1) |  immersion totale - Ghana ( Juin – septembre 2026)" }
+    ],
+    exps: [
+      { role: "Adjointe Trésorière & Bénévole", co: "Secours Populaire", date: "Février 2024 – Mai 2024", 
+        desc: "Suivi rigoureux de la trésorerie et de la liquidité | Élaboration de reportings financiers réguliers | Contrôle des flux financiers quotidiens | Garantie de la transparence des comptes vis-à-vis de la direction" },
+      { role: "Stagiaire Assistante Comptable", co: "Gui-co pres BTP SA", date: "Mars 2022 – Mai 2022", 
+        desc: "Optimisation des flux financiers facilitant la prise de décision stratégique | Gestion autonome de la comptabilité tiers | Préparation des éléments pour les déclarations fiscales" }
+    ],
+    lmP2: "Mon experience de trésorerie au Secours Populaire m'a permis d'assurer le suivi rigoureux de la liquidité et la production de reportings fiables. Ma maîtrise d'Excel Avancé (TCD, tableaux de bord) me permettra d'apporter une réelle valeur ajoutée à votre pilotage financier pendant les <strong class='dur-span'>12 à 24 mois</strong> de cette alternance."
+  },
+  junior: {
+    title: "COMPTABLE JUNIOR – ALTERNANCE MASTER CCA",
+    profil: "Admise en Master CCA à Sup'Expertise, je suis immédiatement opérationnelle en comptabilité générale. Rigoureuse et à l'aise avec les outils SAGE et Excel, je suis particulièrement motivée à gérer de manière autonome les opérations comptables de votre structure pour une alternance de 12 mois.",
+    skills: [
+      { cat: "Comptabilité", items: "Saisie des écritures comptables | Rapprochements bancaires | Lettrage des comptes | Participation aux déclarations de TVA | Comptabilité générale | Cycle comptable" },
+      { cat: "Outils", items: "Excel : formules (SI, RECHERCHEV), tableaux croisés dynamiques | Logiciels : SAGE 100, EBP Compta, ERP" },
+       { cat: "Soft Skills & ", items: "Rigueur | Organisation | Autonomie | Sens des responsabilités " },
+      { cat: "Langues", items: "Anglais (Niveau B1) |  immersion totale - Ghana ( Juin – septembre 2026)" }    ],
+    exps: [
+      { role: "Stagiaire Assistante Comptable", co: "Gui-co pres BTP SA", date: "Février 2022 – Mai 2022", 
+        desc: "Saisie et contrôle des factures fournisseurs | Participation aux rapprochements bancaires | Préparation des éléments pour les déclarations de TVA | Suivi et organisation des pièces comptables" },
+      { role: "Adjointe Trésorière & Bénévole", co: "Secours Populaire", date: "Mars 2024 – Mai 2024", 
+        desc: "Gestion des encaissements et décaissements | Suivi de trésorerie | Contrôle de caisse | Fiabilisation des flux financiers" }
+    ],
+    lmP2: "Lors de mon stage dans le BTP, j'ai géré la comptabilité tiers en autonomie, réduit les erreurs de saisie de 15 % et participé aux déclarations de TVA. Maîtrisant SAGE et EBP, je serai opérationnelle dès le premier jour pour épauler votre service comptable pendant <strong class='dur-span'>12 mois</strong>."
+  },
+  assistante: {
+    title: "ASSISTANTE COMPTABLE POLYVALENTE – ALTERNANCE",
+    profil: "Admise en Master CCA à Sup'Expertise, je suis polyvalente, fiable et organisée. Mon expérience couvre la gestion de trésorerie, la saisie comptable et les tâches administratives. Je recherche une alternance de 12 à 24 mois pour fluidifier l'organisation comptable d'une structure à taille humaine.",
+    skills: [
+      { cat: "Comptabilité ", items: "Saisie des factures | Lettrage | Rapprochements bancaires | Gestion de la caisse | Suivi de la liquidité" },
+      { cat: "Bureautique & Outils", items: "Excel : formules, TCD | Logiciels : SAGE 100, EBP Compta | Rédaction de documents administratifs" },
+      { cat: "Soft Skills", items: "Polyvalence | Rigueur | Fiabilité | Travail en équipe | Sens du service | Anglais (Niveau B1) - Séjour linguistique en immersion totale | Ghana | Juin – septembre 2026 " }
+    ],
+    exps: [
+      { role: "Adjointe Trésorière & Bénévole", co: "Secours Populaire", date: "Mars 2024 – Mai 2024", 
+        desc: "Gestion des encaissements et décaissements | Suivi de trésorerie | Transparence des comptes | Soutien administratif" },
+      { role: "Stagiaire Assistante Comptable", co: "Gui-co pres BTP SA", date: "Mars 2022 – Mai 2022", 
+        desc: "Saisie des écritures comptables | Gestion des comptes clients et fournisseurs | Classement et archivage des pièces comptables" }
+    ],
+    lmP2: "Ma polyvalence est éprouvée : gestion rigoureuse de la trésorerie au Secours Populaire, saisie comptable et classement en entreprise. Je serai un support de confiance pour fluidifier vos tâches administratives et financières pendant les <strong class='dur-span'>12 à 24 mois</strong> de cette alternance."
+  }
+};
+
+const ATS_KEYWORDS = {
+  "saisie comptable":      ["saisie","enregistrement","saisir", "écritures comptables"],
+  "rapprochement bancaire":["rapprochement","bancaire","banque"],
+  "lettrage":              ["lettrage","lettrer"],
+  "fournisseurs":          ["fournisseur","fournisseurs","achats"],
+  "clients":               ["client","clients","recouvrement"],
+  "tva":                   ["tva","taxes","déclaration fiscale","declaration fiscale"],
+  "liasse fiscale":        ["liasse","bilan","clôture","cloture","inventaire"],
+  "sage":                  ["sage","sage 100"],
+  "ebp":                   ["ebp","ebp compta"],
+  "excel":                 ["excel","tcd","tableau de bord","tableaux de bord", "recherchev", "formules"],
+  "rigueur":               ["rigueur","rigoureux","rigoureuse","précision","precision"],
+  "autonomie":             ["autonome", "autonomie"],
+  "cabinet":               ["cabinet","dossiers","portefeuille","collaborateur"]
+};
+
+/* ── ÉTAT ── */
+let currentTab = 'cv';
+let pendingKW = [];
+
+/* ── INIT ── */
+window.onload = () => {
+  const d = new Date();
+  document.getElementById('lm-date').innerText = "Aubervilliers, le " + d.toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});
+  loadProfile();
+};
+
+/* ── TABS ── */
+function switchTab(t) {
+  currentTab = t;
+  document.getElementById('tab-cv').classList.toggle('active', t==='cv');
+  document.getElementById('tab-lm').classList.toggle('active', t==='lm');
+  document.getElementById('cv-page').style.display  = t==='cv' ? 'flex' : 'none';
+  document.getElementById('lm-page').style.display  = t==='lm' ? 'flex' : 'none';
+}
+
+/* ── CHARGER PROFIL ── */
+function loadProfile() {
+  const key  = document.getElementById('profileSelect').value;
+  const data = PROFILES[key];
+  const dur  = document.getElementById('durationSelect').value;
+
+  // Titre
+  document.getElementById('cv-title-line').innerText = data.title;
+  document.getElementById('lm-job-title').innerText  = data.title;
+  document.getElementById('jobTitle').value          = data.title;
+
+  // Profil texte
+  let profil = data.profil.replace(/\b(12|24|12 à 24) mois\b/g, dur);
+  document.getElementById('profileText').value = profil;
+  document.getElementById('cv-profil').innerText = profil;
+
+  // Compétences (Format en ligne séparé par | )
+  const sk = document.getElementById('cv-skills');
+  sk.innerHTML = data.skills.map(skill =>
+    `<div style="margin-bottom: 4px;"><strong>${skill.cat} : </strong> ${skill.items}</div>`
+  ).join('');
+
+  // Expériences (Format Word : Entreprise - Rôle  Date \n Description avec | )
+  const ex = document.getElementById('cv-exps');
+  ex.innerHTML = data.exps.map(e => `
+    <div class="cv-line-item">
+      <div class="cv-line-header">
+        <span class="cv-line-title">${e.co} – ${e.role}</span>
+        <span class="cv-line-date">${e.date}</span>
+      </div>
+      <div class="cv-line-desc">${e.desc}</div>
+    </div>
+  `).join('');
+
+  // LM para 2
+  document.getElementById('lm-para2').innerHTML = data.lmP2.replace(/\b(12|24|12 à 24) mois\b/g, dur);
+
+  updateDuration();
+  updateLM();
+  document.getElementById('score-block').style.display = 'none';
+}
+
+function updateDuration() {
+  const dur = document.getElementById('durationSelect').value;
+  document.querySelectorAll('.dur-span').forEach(el => el.innerText = dur);
+  
+  // Met à jour textarea et CV text
+  const ta = document.getElementById('profileText');
+  ta.value = ta.value.replace(/\b(12|24|12 à 24) mois\b/g, dur);
+  document.getElementById('cv-profil').innerText = ta.value;
+}
+
+function updateTitle() {
+  const t = document.getElementById('jobTitle').value;
+  document.getElementById('cv-title-line').innerText = t;
+  document.getElementById('lm-job-title').innerText  = t;
+}
+
+function updateProfil() {
+  document.getElementById('cv-profil').innerText = document.getElementById('profileText').value;
+}
+
+function updateLM() {
+  const co  = document.getElementById('companyName').value  || "[Entreprise]";
+  const rec = document.getElementById('recruiterName').value;
+  document.querySelectorAll('.lm-co').forEach(el => el.innerText = co);
+  const recip = document.getElementById('lm-recip');
+  const sal   = document.getElementById('lm-salut');
+  const salE  = document.getElementById('lm-salut-end');
+  if (rec) {
+    recip.innerHTML = `À l'attention de ${rec}<br><strong>${co}</strong>`;
+    sal.innerText   = `Bonjour ${rec},`;
+    salE.innerText  = rec;
+  } else {
+    recip.innerHTML = `À l'attention de l'équipe recrutement<br><strong>${co}</strong>`;
+    sal.innerText   = 'Madame, Monsieur,';
+    salE.innerText  = 'Madame, Monsieur';
+  }
+}
+
+/* ── ATS ── */
+function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function esc(s)  { return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function matchAny(variants, text) { return variants.some(v => new RegExp('\\b'+esc(v)+'\\b').test(text)); }
+
+function analyzeATS() {
+  const raw = document.getElementById('jobDesc').value.trim();
+  if (!raw) { toast("Collez une offre d'emploi pour analyser.", 'warn'); return; }
+
+  switchTab('cv');
+  loadProfile(); // reset highlights
+
+  const jobNorm = norm(raw);
+  const cvNorm  = norm(document.getElementById('cv-page').innerText);
+
+  const found = [], missing = [];
+  for (const [kw, vars] of Object.entries(ATS_KEYWORDS)) {
+    if (!matchAny(vars.map(norm), jobNorm)) continue;
+    if (matchAny(vars.map(norm), cvNorm)) found.push(kw);
+    else missing.push(kw);
+  }
+  pendingKW = [...missing];
+
+  // Surligner dans le CV
+  ['cv-profil','cv-skills','cv-exps'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let h = el.innerHTML;
+    found.forEach(kw => {
+      ATS_KEYWORDS[kw].forEach(v => {
+        h = h.replace(new RegExp('('+esc(v)+')', 'gi'), '<span class="hl">$1</span>');
+      });
+    });
+    el.innerHTML = h;
+  });
+
+  // Score
+  const total = found.length + missing.length;
+  const pct   = total === 0 ? 0 : Math.round((found.length / total) * 100);
+  document.getElementById('score-block').style.display = 'block';
+  document.getElementById('score-num').innerText = pct + '%';
+  document.getElementById('score-num').style.color = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--warn)' : 'var(--red)';
+  document.getElementById('score-emoji').innerText = pct >= 80 ? '🎉' : pct >= 50 ? '😊' : '😬';
+
+  const bar = document.getElementById('score-bar');
+  setTimeout(() => { bar.style.width = pct + '%'; }, 80);
+  bar.style.background = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--warn)' : 'var(--red)';
+
+  document.getElementById('kw-found').innerHTML = found.map(k=>`<span class="kw-chip kw-found">${k}</span>`).join('') || '<span style="font-size:11px;color:var(--ink3);">Aucun</span>';
+  document.getElementById('kw-miss').innerHTML  = missing.map(k=>`<span class="kw-chip kw-miss">${k}</span>`).join('')  || '<span style="font-size:11px;color:var(--green);">Complet ✓</span>';
+  document.getElementById('btn-inject').style.display = missing.length ? 'flex' : 'none';
+}
+
+function injectKeywords() {
+  if (!pendingKW.length) return;
+  const sk = document.getElementById('cv-skills');
+  const div = document.createElement('div');
+  div.style.marginBottom = "4px";
+  div.className = "kw-injected";
+  
+  const formattedKeywords = pendingKW.map(k=>k.charAt(0).toUpperCase()+k.slice(1)).join(' | ');
+  
+  div.innerHTML = `<strong>Mots-clés offre :</strong> ${formattedKeywords}`;
+  sk.appendChild(div);
+
+  document.getElementById('score-num').innerText  = '100%';
+  document.getElementById('score-num').style.color= 'var(--green)';
+  document.getElementById('score-emoji').innerText= '🎉';
+  document.getElementById('score-bar').style.width = '100%';
+  document.getElementById('score-bar').style.background = 'var(--green)';
+  document.getElementById('kw-miss').innerHTML = '<span style="font-size:11px;color:var(--green);">✨ Tous intégrés !</span>';
+  document.getElementById('btn-inject').style.display = 'none';
+  pendingKW = [];
+}
+
+/* ── EXPORT PDF NATIVE (ATS-Friendly) ── */
+function generatePDF() {
+  const containerId = currentTab === 'cv' ? 'cv-page' : 'lm-page';
+  const container = document.getElementById(containerId);
+  
+  // Nettoyer temporairement le HTML pour l'export
+  const originalHTML = container.innerHTML;
+  if(currentTab === 'cv') {
+      container.innerHTML = container.innerHTML.replace(/<span class="hl">(.*?)<\/span>/gi, '<strong>$1</strong>');
+  }
+
+  // Cacher la vue non sélectionnée
+  const cvView = document.getElementById('cv-page');
+  const lmView = document.getElementById('lm-page');
+  
+  if (currentTab === 'cv') {
+    lmView.style.display = 'none';
+  } else {
+    cvView.style.display = 'none';
+  }
+
+  // Modifier le titre de la page temporairement
+  const originalTitle = document.title;
+  const company = document.getElementById('companyName').value.replace(/\s+/g, '_') || 'Entreprise';
+  const prefix = currentTab === 'cv' ? 'CV_' : 'LM_';
+  document.title = `${prefix}Mariame_CONDE_${company}`;
+
+  // Lancer l'impression native du navigateur
+  window.print();
+
+  // Tout restaurer après l'impression
+  document.title = originalTitle;
+  container.innerHTML = originalHTML; 
+  
+  if (currentTab === 'cv') {
+    lmView.style.display = 'none';
+    cvView.style.display = 'flex'; 
+  } else {
+    cvView.style.display = 'none';
+    lmView.style.display = 'flex'; 
+  }
+}
+
+/* ── TOAST ── */
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.innerText = msg;
+  el.style.background = type==='ok' ? '#14a86b' : type==='warn' ? '#f08c00' : '#e03131';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

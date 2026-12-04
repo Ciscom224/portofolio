@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur Candidature ATS - BoursoBank Interne</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1d4ed8; 
+      --primary-hover: #1e3a8a;
+      --bg: #f1f5f9;
+      --text: #0f172a;
+      --ink: #0f172a;
+      --ink2: #334155;
+      --ink3: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --action: #3b82f6;
+      --border: #cbd5e1;
+    }
+    
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 25px;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .panel {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .controls { flex: 1; max-width: 450px; min-width: 350px; overflow-y: auto; }
+    .controls::-webkit-scrollbar { width: 6px; }
+    .controls::-webkit-scrollbar-thumb { background-color: var(--border); border-radius: 4px; }
+
+    h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid var(--bg); padding-bottom: 15px; font-size: 1.2rem; }
+    label { font-weight: 600; font-size: 0.80rem; margin-top: 15px; display: block; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+    textarea, input, select { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 0.95rem; transition: all 0.2s ease; background-color: #f8fafc; }
+    textarea:focus, input:focus, select:focus { border-color: var(--primary); outline: none; background-color: white; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+    .input-row { display: flex; gap: 15px; }
+
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;}
+    button { flex: 1; background-color: var(--primary); color: white; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: background-color 0.2s, transform 0.1s; }
+    button:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .btn-success { background-color: var(--success); }
+    .btn-success:hover { background-color: #059669; }
+    .btn-action { background-color: var(--action); width: 100%; margin-top: 15px;}
+    
+    #analysis-card { display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: white; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);}
+
+    .preview { 
+      flex: 2; background: #e2e8f0; overflow-y: auto; overflow-x: auto;
+      padding: 30px; display: block; text-align: center; border-radius: 12px;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .view-switcher { 
+      display: flex; gap: 10px; margin: 0 auto 25px auto; width: 210mm; max-width: 100%;
+      background: white; padding: 8px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .view-btn { background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 6px; }
+    .view-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 5px rgba(29, 78, 216, 0.3); }
+
+    .a4-page {
+      background: white; width: 210mm; min-height: 297mm; box-sizing: border-box;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05); 
+      padding: 18mm 20mm;
+      margin: 0 auto; position: relative; display: flex; flex-direction: column; text-align: left;
+    }
+
+    .cv-header-classic { text-align: center; margin-bottom: 20px; }
+    .cv-title-classic { font-size: 14px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; color: var(--primary); }
+    .cv-name-classic { font-size: 30px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+    .cv-contact-classic { font-size: 11.5px; color: var(--ink2); line-height: 1.6; }
+    .cv-contact-classic a { color: inherit; text-decoration: none; }
+    .cv-contact-classic a:hover { text-decoration: underline; }
+    .cv-contact-classic strong { color: var(--ink); background: rgba(29, 78, 216, 0.1); padding: 2px 6px; border-radius: 4px; }
+
+    .cv-section-classic { margin-bottom: 15px; }
+    .cv-section-title-classic {
+      font-size: 14px; font-weight: 800; color: var(--primary); text-transform: uppercase;
+      border-bottom: 1.5px solid var(--border); padding-bottom: 3px; margin-bottom: 10px; letter-spacing: 0.5px;
+    }
+
+    .cv-text { font-size: 12px; line-height: 1.55; color: var(--ink); text-align: justify; }
+
+    .cv-line-item { margin-bottom: 10px; }
+    .cv-line-header { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 3px; }
+    .cv-line-title { font-weight: 700; color: var(--ink); }
+    .cv-line-date { font-weight: 600; color: var(--ink3); font-size: 11px;}
+    .cv-line-desc { font-size: 11.5px; color: var(--ink2); line-height: 1.5; }
+    
+    .cv-footer { margin-top: auto; padding-top: 15px; border-top: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; gap: 15px;}
+    .cv-footer-text { font-size: 10.5px; color: #64748b; text-align: left;}
+    #qrcode { flex-shrink: 0; }
+    #qrcode img { width: 45px; height: 45px; }
+
+    @keyframes pulse-bg { 0% { background-color: #fef08a; } 100% { background-color: transparent; } }
+    .highlight { background-color: rgba(29, 78, 216, 0.15); color: var(--ink); font-weight: 700; padding: 0 3px; border-radius: 3px; }
+    .injected-skill { color: var(--primary); font-weight: 600; animation: pulse-bg 3s ease-out; }
+
+    /* STYLES POUR L'ÉDITION EN DIRECT (WYSIWYG) */
+    [contenteditable="true"] {
+      outline: none;
+      transition: background-color 0.2s, box-shadow 0.2s;
+      border-radius: 6px;
+      padding: 4px;
+      margin: -4px;
+    }
+    [contenteditable="true"]:hover {
+      background-color: #f1f5f9;
+      box-shadow: 0 0 0 2px #cbd5e1;
+      cursor: text;
+    }
+    [contenteditable="true"]:focus {
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--action);
+    }
+
+    #lm-container { display: none; font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+    .lm-header-sender { margin-bottom: 30px; }
+    .lm-header-recipient { text-align: right; margin-bottom: 30px; font-weight: bold; }
+    .lm-date { text-align: right; margin-bottom: 30px; font-style: italic; color: #64748b;}
+    .lm-subject { font-weight: bold; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 8px;}
+    .lm-body p { margin-bottom: 15px; text-align: justify; }
+    .lm-signature { margin-top: 40px; text-align: right; font-weight: bold; font-size: 13px;}
+
+    @media screen and (max-width: 1024px) {
+      body { flex-direction: column; height: auto; min-height: 100vh; padding: 10px; }
+      .panel { width: 100%; max-width: 100%; box-sizing: border-box; }
+      .controls { overflow-y: visible; }
+      .preview { overflow-x: auto; text-align: left; padding: 15px; }
+      .view-switcher { width: 210mm; margin: 0 0 20px 0; }
+      .a4-page { margin: 0; }
+    }
+    @media screen and (max-width: 600px) {
+      .input-row { flex-direction: column; gap: 0;}
+      .btn-group { flex-direction: column; }
+      .view-switcher { width: 100%; flex-direction: column; }
+      .view-switcher button { padding: 15px; }
+    }
+
+    /* Désactiver les bordures d'édition lors de l'impression */
+@media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: white; padding: 0; margin: 0; display: block; }
+      .panel.controls, .view-switcher, #analysis-card, button, .btn-group { display: none !important; }
+      .panel.preview { background: transparent; padding: 0; box-shadow: none; display: block; }
+      .a4-page { 
+        box-shadow: none !important; 
+        margin: 0 !important; 
+        padding: 10mm 15mm !important; 
+        width: 210mm !important; 
+        height: 297mm !important; 
+        max-height: 297mm !important; 
+        page-break-after: always;
+        overflow: hidden !important; 
+      }
+      [contenteditable="true"] { padding: 0 !important; margin: 0 !important; box-shadow: none !important; background-color: transparent !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANNEAU DE CONTRÔLE -->
+  <div class="panel controls">
+    <h3>⚙️ Candidatures BoursoBank (Interne)</h3>
+    
+    <label>1. Informations Personnelles</label>
+    <div class="input-row">
+      <div style="flex: 1;">
+        <input type="text" id="userFullName" value="Mamadou CISSÉ" placeholder="Prénom NOM" oninput="updateIdentity()">
+      </div>
+      <div style="flex: 1;">
+        <input type="text" id="userPhone" value="07 44 86 82 11" placeholder="Téléphone" oninput="updateIdentity()">
+      </div>
+    </div>
+    <div class="input-row">
+      <div style="flex: 1;">
+        <input type="text" id="userEmail" value="mamadouciss224e@gmail.com" placeholder="Email" oninput="updateIdentity()">
+      </div>
+      <div style="flex: 1;">
+        <input type="text" id="userLinkedin" value="linkedin.com/in/cissemamadou" placeholder="Lien LinkedIn" oninput="updateIdentity()">
+      </div>
+    </div>
+
+    <label for="profileSelect">2. Profil de l'Offre</label>
+    <select id="profileSelect" onchange="loadProfile()">
+      <option value="bourso_data">Ingénieur Big Data (Réf: 26000DRV)</option>
+      <option value="bourso_ia">Ingénieur Intelligence Artificielle (Réf: 26000LHT)</option>
+    </select>
+
+    <label for="profileTextEdit">3. Accroche du CV</label>
+    <textarea id="profileTextEdit" rows="7" oninput="updateProfileText()"></textarea>
+
+    <div class="input-row">
+      <div style="flex: 1;">
+        <label for="companyName">4. Entreprise cible</label>
+        <input type="text" id="companyName" value="BoursoBank" oninput="updateCoverLetter()">
+      </div>
+      <div style="flex: 1;">
+        <label for="recruiterName">5. Destinataire (LM)</label>
+        <input type="text" id="recruiterName" value="" oninput="updateCoverLetter()">
+      </div>
+    </div>
+
+    <label for="jobTitle">6. Titre de l'offre (En-tête CV)</label>
+    <input type="text" id="jobTitle" value="" oninput="updateTitle()">
+    
+    <label for="jobDesc">7. Description de l'offre (Analyse ATS)</label>
+    <textarea id="jobDesc" rows="4" placeholder="Collez le texte pour extraire les mots-clés..."></textarea>
+    
+    <!-- MESSAGE ASTUCE POUR L'ÉDITION -->
+    <div style="background-color: #e0f2fe; color: #0369a1; padding: 12px; border-radius: 8px; margin-top: 20px; font-size: 0.85rem; border-left: 4px solid #0284c7; line-height: 1.4;">
+      💡 <strong>Astuce :</strong> Vous pouvez <strong>cliquer directement sur le texte de la lettre</strong> (à droite) pour la modifier manuellement avant de générer le PDF !
+    </div>
+
+    <div class="btn-group">
+      <button onclick="analyzeAndHighlight()">🔍 Analyser ATS</button>
+      <button class="btn-success" onclick="generatePDF()">📥 Imprimer / PDF</button>
+    </div>
+
+    <div id="analysis-card">
+      <h4 style="margin: 0 0 10px 0; color: var(--text);">Score de compatibilité : <span id="score-text">0%</span></h4>
+      <div style="background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 15px;">
+        <div id="score-bar" style="height: 100%; width: 0%; background-color: var(--primary); transition: width 0.5s ease-out;"></div>
+      </div>
+      <div id="found-keywords" style="margin-bottom: 8px;"></div>
+      <div id="missed-keywords"></div>
+      <button id="btn-inject" class="btn-action" style="display:none;" onclick="injectMissingKeywords()">✨ Intégrer les mots-clés manquants</button>
+    </div>
+  </div>
+
+  <!-- PANNEAU DE PRÉVISUALISATION -->
+  <div class="panel preview">
+    
+    <div class="view-switcher">
+      <button id="btn-cv" class="view-btn active" onclick="switchView('cv')">📄 Aperçu CV (Format ATS)</button>
+      <button id="btn-lm" class="view-btn" onclick="switchView('lm')">✉️ Aperçu Lettre</button>
+    </div>
+
+    <div id="cv-container" class="a4-page">
+      
+      <div class="cv-header-classic">
+        <div class="cv-title-classic" id="cv-title-line">INGÉNIEUR BIG DATA</div>
+        <div class="cv-name-classic" id="cv-name-display">Mamadou CISSÉ</div>
+        <div class="cv-contact-classic">
+          Île-de-France | <span id="cv-phone-display">07 44 86 82 11</span> | <a id="cv-email-display" href="mailto:mamadouciss224e@gmail.com">mamadouciss224e@gmail.com</a> | <a id="cv-linkedin-display" href="https://linkedin.com/in/cissemamadou" target="_blank">linkedin.com/in/cissemamadou</a><br>
+          <strong>Disponible immédiatement</strong>
+        </div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">PROFIL</div>
+        <p class="cv-text" id="cv-profil"></p>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">COMPÉTENCES TECHNIQUES</div>
+        <div id="cv-skills" class="cv-text"></div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">EXPÉRIENCES PROFESSIONNELLES</div>
+        <div id="cv-experiences"></div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">PROJETS D'INGÉNIERIE & RECHERCHE</div>
+        <div id="cv-projects"></div>
+      </div>
+
+      <div class="cv-section-classic">
+        <div class="cv-section-title-classic">FORMATION ACADÉMIQUE</div>
+        <div id="cv-education"></div>
+      </div>
+      
+      <div class="cv-footer">
+        <div id="qrcode"></div>
+        <div class="cv-footer-text">
+          <strong>Découvrez mes projets complets, codes sources et architectures sur mon portfolio interactif :</strong><br>
+          <span style="color: var(--primary); font-weight: 600;">ciscom224.github.io/portofolio</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="lm-container" class="a4-page" style="display:none;">
+      <div class="lm-header-sender">
+        <strong id="lm-name-display" style="font-size: 14px;">Mamadou CISSÉ</strong><br>
+        Île-de-France<br>
+        <span id="lm-email-display-text">mamadouciss224e@gmail.com</span><br>
+        <span id="lm-phone-display">07 44 86 82 11</span>
+      </div>
+      
+      <!-- Ajout de contenteditable="true" pour permettre la modification direct -->
+      <div class="lm-header-recipient" id="lm-recipient" contenteditable="true" spellcheck="false" title="Cliquez pour modifier librement">
+        À l'attention du Responsable<br>
+        <strong style="font-size: 14px;">BoursoBank</strong>
+      </div>
+
+      <div class="lm-date" id="lm-date" contenteditable="true" spellcheck="false"></div>
+
+      <div class="lm-subject" contenteditable="true" spellcheck="false" title="Cliquez pour modifier librement">Objet : Candidature au poste d'<span id="lm-subject-title"></span> - Réf : <span id="lm-ref-title"></span></div>
+
+      <div class="lm-body" contenteditable="true" spellcheck="false" title="Cliquez pour modifier librement">
+        <p id="lm-salutation">Madame, Monsieur,</p>
+        
+        <p id="lm-intro-paragraph"></p>
+        
+        <p id="lm-specialty-paragraph"></p>
+        
+        <p id="lm-closing-paragraph"></p>
+        
+        <p>Je me tiens à votre entière disposition pour un entretien afin de détailler la manière dont mes compétences techniques continueront de s'intégrer dans vos projets. Dans cette attente, je vous prie d'agréer, <span id="lm-salutation-end">Madame, Monsieur</span>, l'expression de mes salutations distinguées.</p>
+      </div>
+
+      <div class="lm-signature" id="lm-signature-display" contenteditable="true" spellcheck="false">Mamadou CISSÉ</div>
+    </div>
+
+  </div>
+
+<script>
+const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+document.getElementById('lm-date').innerText = "Fait en Île-de-France, le " + new Date().toLocaleDateString('fr-FR', dateOptions);
+
+let currentView = 'cv';
+let qrCodeInstance = null; 
+let pendingKeywordsToInject = []; 
+
+const educationData = `
+  <div class="cv-line-item">
+    <div class="cv-line-header">
+      <span class="cv-line-title">Master 2 DataScale (Ingénierie des Données, Big Data & IA) – Université Paris-Saclay</span>
+      <span class="cv-line-date">2024 – 2026</span>
+    </div>
+  </div>
+  <div class="cv-line-item">
+    <div class="cv-line-header">
+      <span class="cv-line-title">Master Bio-informatique & Science de Données – ENSA Tanger (Maroc)</span>
+      <span class="cv-line-date">2021 – 2023</span>
+    </div>
+  </div>
+  <div class="cv-line-item">
+    <div class="cv-line-header">
+      <span class="cv-line-title">Licence Fondamentale Mathématiques & Informatique – Université Cadi Ayyad (Maroc)</span>
+      <span class="cv-line-date">2019 – 2021</span>
+    </div>
+  </div>
+`;
+
+const projectsDataBigData = `
+  <div class="cv-line-item">
+    <div class="cv-line-header">
+      <span class="cv-line-title">Architecture Batch & Streaming : Analyse Financière</span>
+      <span class="cv-line-date">2026</span>
+    </div>
+    <div class="cv-line-desc">Kafka | Spark | Hive | Docker — Conception de pipelines de données (ETL batch/streaming) pour l'alimentation de datamarts et le requêtage NoSQL.</div>
+  </div>
+`;
+
+const projectsDataIA = `
+  <div class="cv-line-item">
+    <div class="cv-line-header">
+      <span class="cv-line-title">Smart Grid Graph RAG Architecture</span>
+      <span class="cv-line-date">2026</span>
+    </div>
+    <div class="cv-line-desc">Neo4j | Azure OpenAI | LangChain | FastAPI — Conception d'une architecture RAG couplant graphes de connaissances et LLM, exposée via API Rest.</div>
+  </div>
+  <div class="cv-line-item">
+    <div class="cv-line-header">
+      <span class="cv-line-title">NLP & Détection de Fraude (Machine Learning)</span>
+      <span class="cv-line-date">2025</span>
+    </div>
+    <div class="cv-line-desc">Python | Scikit-learn — Mise en place d'algorithmes ML pour la détection de fraudes. Entraînement, modélisation et évaluation des risques.</div>
+  </div>
+`;
+
+const profilesData = {
+  bourso_data: {
+    title: "INGÉNIEUR BIG DATA",
+    ref: "26000DRV",
+    recruiterDefault: "Responsable Applicatif Finance et Risques",
+    profil: "Conception et industrialisation de pipelines distribués (Spark/Scala, PySpark, Kafka, Airflow), architectures MDM et gouvernance de la donnée en environnement bancaire et industriel. Expertise sur l'ensemble du cycle de vie de la donnée, de l'ingestion à la mise en production. Disponible en CDI pour fiabiliser et scaler vos plateformes Data.",
+    skills: [
+      { cat: "Écosystème Big Data", items: "Hadoop | Spark | Scala | Hive | PySpark | GCP | ELK" },
+      { cat: "Orchestration & RUN", items: "Airflow | CI/CD | Docker | Talend |  Agile" },
+      { cat: "Modélisation & DB", items: "SQL | NoSQL | Datamarts | Data Quality (DQ) | Neo4j" }
+    ],
+    exps: `
+      <div class="cv-line-item">
+        <div class="cv-line-header">
+          <span class="cv-line-title">BoursoBank (DSI) – Data Engineer</span>
+          <span class="cv-line-date">Juin 2026 - Nov 2026</span>
+        </div>
+        <div class="cv-line-desc">
+        Amélioration d'une offre Master Data Management (MDM) garantissant la fiabilité des données de référence pour le SI.<br>
+- <strong>Gouvernance & Audit :</strong> Cartographie des données (internes/Open Data) et définition des règles (Data Contracts, traçabilité, rôles).<br>
+- <strong>Data Quality (DQ) :</strong> Automatisation des règles de contrôle (fraîcheur, validité) et monitoring proactif (score qualité, alerting).<br>
+- <strong>Industrialisation (POC) :</strong> Déploiement de pipelines automatisés pour la mise à jour de nouveaux référentiels.<br>
+        <em>Stack : Apache Spark (Scala), Airflow, Kafka, Elastic Stack (Kibana), HDFS</em>
+        </div>
+      </div>
+      <div class="cv-line-item">
+        <div class="cv-line-header">
+          <span class="cv-line-title">OCP Group – Data Engineer & Data Scientist</span>
+          <span class="cv-line-date">Févr. 2023 - Juin 2023</span>
+        </div>
+        <div class="cv-line-desc">Conception de bout en bout d'une solution de maintenance prédictive pour anticiper les baisses de production d'énergie d'une centrale thermique.<br>• <strong>Data Engineering :</strong> Architecture et ingestion de flux IoT massifs (+1 To/jour) via PySpark sur cluster Hadoop.<br>• <strong>Data Science :</strong> Entraînement et optimisation de modèles ML/Deep Learning (LSTM à 94% de précision, Random Forest, Prophet).<br>• <strong>MLOps & Dataviz :</strong> Industrialisation du modèle (Docker, API) et restitution des indicateurs sur dashboards Power BI.<br><em>Stack : PySpark, Hadoop, Python, Deep Learning, Docker, API, Power BI, SQL, Talend</em></div>
+      </div>
+    `,
+    projects: projectsDataBigData,
+    lmIntro: "Achevant mon stage de fin d'études au sein même de votre département (Filière Reporting Fin Data Market / Data Ops & Usages Marketing), je vous adresse ma candidature pour le poste d'Ingénieur Big Data (Réf : 26000DRV). Poursuivre mon investissement au sein de l'équipe en CDI s'inscrit dans la suite logique de mon parcours au sein de <strong class='lm-company-name'>BoursoBank</strong>.",
+    lmParagraph: "Évoluant déjà à vos côtés, je suis immédiatement opérationnel sur le SI bancaire et notre stack technologique (Hadoop, Spark, Scala, Hive, Airflow). Ces derniers mois, j'ai pu concevoir des pipelines de données batch pour nos datamarts, tout en assurant l'implémentation stricte des contrôles de Data Quality (DQ) propres aux exigences de nos experts métiers.",
+    lmClosing: "Pleinement intégré à la dynamique de l'équipe et rompu à nos méthodologies hybrides (Agile, Cycle V), j'attache une importance capitale à la documentation et à la maintenabilité des traitements en phase de RUN. Je serais ravi de formaliser avec vous cette transition vers un statut cadre afin de continuer à concevoir ensemble des solutions scalables et performantes."
+  },
+  bourso_ia: {
+    title: "INGÉNIEUR INTELLIGENCE ARTIFICIELLE",
+    ref: "26000LHT",
+    recruiterDefault: "Pôle Etudes et Développement / Centre de Compétence IA",
+    profil: "Achevant mon stage de fin d'études au sein de la Filière Reporting Fin Data Market / Data Ops & Usages Marketing (DSI BoursoBank), je suis déjà opérationnel sur notre infrastructure Azure et nos modèles ML/GenAI. Ayant conçu et industrialisé des solutions IA internes (Python, Pyspark, FastAPI), je souhaite poursuivre mon investissement en CDI pour intervenir sur nos projets stratégiques, de l'architecture jusqu'à la production.",
+    skills: [
+      { cat: "Modélisation IA & ML", items: "MLOps | LangChain | Hugging Face | NLP | GenAI (LLM) | Cloud & On-Premise" },
+      { cat: "Développement & MLOps", items: "Python | Pyspark | FastAPI | CI/CD | DevOps / IAOps | Méthodologies Agiles " }
+    ],
+    exps: `
+      <div class="cv-line-item">
+        <div class="cv-line-header">
+          <span class="cv-line-title">BoursoBank (DSI - Data Ops & Usages Marketing) – Ingénieur de données (Stage)</span>
+          <span class="cv-line-date">Juin 2026 - Nov 2026</span>
+        </div>
+        <div class="cv-line-desc">
+        Amélioration d'une offre Master Data Management (MDM) garantissant la fiabilité des données de référence pour le SI.<br>
+- <strong>Gouvernance & Audit :</strong> Cartographie des données (internes/Open Data) et définition des règles (Data Contracts, traçabilité, rôles).<br>
+- <strong>Data Quality (DQ) :</strong> Automatisation des règles de contrôle (fraîcheur, validité) et monitoring proactif (score qualité, alerting).<br>
+- <strong>Industrialisation (POC) :</strong> Déploiement de pipelines automatisés pour la mise à jour de nouveaux référentiels.<br>
+        <em>Stack : Apache Spark (Scala), Airflow, Kafka, Elastic Stack (Kibana), HDFS</em>
+        </div>
+      </div>
+      <div class="cv-line-item">
+        <div class="cv-line-header">
+          <span class="cv-line-title">OCP Group – Data Engineer & Data Scientist (Stage)</span>
+          <span class="cv-line-date">Févr. 2023 - Juin 2023</span>
+        </div>
+        <div class="cv-line-desc">Conception de bout en bout d'une solution de maintenance prédictive pour anticiper les baisses de production d'énergie d'une centrale thermique.<br>• <strong>Data Engineering :</strong> Architecture et ingestion de flux IoT massifs (+1 To/jour) via PySpark sur cluster Hadoop.<br>• <strong>Data Science :</strong> Entraînement et optimisation de modèles ML/Deep Learning (LSTM à 94% de précision, Random Forest, Prophet).<br>• <strong>MLOps & Dataviz :</strong> Industrialisation du modèle (Docker, API) et restitution des indicateurs sur dashboards Power BI.<br><em>Stack : PySpark, Hadoop, Python, Deep Learning, Docker, API, Power BI, SQL, Talend</em></div>
+      </div>
+    `,
+    projects: projectsDataIA,
+    lmIntro: "Achevant mon stage de fin d'études au sein même de votre département (Filière Reporting Fin Data Market / Data Ops & Usages Marketing), je vous adresse ma candidature pour le poste d'Ingénieur Intelligence Artificielle (Réf : 26000LHT). Poursuivre mon investissement en CDI s'inscrit dans la suite logique de mon parcours chez <strong class='lm-company-name'>BoursoBank</strong>.",
+    lmParagraph: "Évoluant déjà à vos côtés, je suis immédiatement opérationnel sur notre SI et notre stack technologique Azure (AI Foundry, OpenAI, FastAPI). Ces derniers mois, j'ai pu participer activement à la conception et à l'industrialisation de nos solutions IA de bout en bout, tout en collaborant étroitement avec nos experts métiers (Risque, Finance, Marketing).",
+    lmClosing: "Pleinement intégré à la dynamique de l'équipe et rompu à nos méthodologies (Agile, Kanban), j'attache une importance capitale à la mise en production via nos outils (CI/CD, Terraform, DevOps). Je serais ravi de formaliser avec vous cette transition vers un statut cadre pour continuer à déployer ensemble nos algorithmes innovants (détection de fraudes, IA générative)."
+  }
+};
+
+window.onload = function() { 
+  updateIdentity();
+  document.getElementById('cv-education').innerHTML = educationData;
+  loadProfile(); 
+  qrCodeInstance = new QRCode(document.getElementById("qrcode"), {
+    text: encodeURI("https://ciscom224.github.io/portofolio/"),
+    width: 45,
+    height: 45,
+    colorDark : "#0f172a",
+    colorLight : "#ffffff",
+    correctLevel : QRCode.CorrectLevel.L
+  });
+};
+
+function updateIdentity() {
+  const name = document.getElementById('userFullName').value || "Prénom NOM";
+  const phone = document.getElementById('userPhone').value || "Téléphone";
+  const email = document.getElementById('userEmail').value || "Email";
+  const linkedin = document.getElementById('userLinkedin').value || "LinkedIn";
+
+  document.getElementById('cv-name-display').innerText = name;
+  document.getElementById('cv-phone-display').innerText = phone;
+  
+  const emailEl = document.getElementById('cv-email-display');
+  emailEl.innerText = email;
+  emailEl.href = "mailto:" + email;
+
+  const linkedinEl = document.getElementById('cv-linkedin-display');
+  linkedinEl.innerText = linkedin;
+  linkedinEl.href = linkedin.startsWith('http') ? linkedin : 'https://' + linkedin;
+
+  document.getElementById('lm-name-display').innerText = name;
+  document.getElementById('lm-phone-display').innerText = phone;
+  document.getElementById('lm-email-display-text').innerText = email;
+  document.getElementById('lm-signature-display').innerText = name;
+}
+
+function switchView(view) {
+  currentView = view;
+  document.getElementById('btn-cv').classList.toggle('active', view === 'cv');
+  document.getElementById('btn-lm').classList.toggle('active', view === 'lm');
+  document.getElementById('cv-container').style.display = view === 'cv' ? 'flex' : 'none';
+  document.getElementById('lm-container').style.display = view === 'lm' ? 'block' : 'none';
+}
+
+function updateProfileText() {
+  document.getElementById('cv-profil').innerText = document.getElementById('profileTextEdit').value;
+}
+
+function loadProfile() {
+  const profileKey = document.getElementById('profileSelect').value;
+  const data = profilesData[profileKey];
+
+  document.getElementById('jobTitle').value = data.title;
+  document.getElementById('cv-title-line').innerText = data.title;
+  
+  document.getElementById('lm-subject-title').innerText = data.title;
+  document.getElementById('lm-ref-title').innerText = data.ref;
+  
+  const recField = document.getElementById('recruiterName');
+  if(recField.value === "" || recField.value === profilesData["bourso_data"].recruiterDefault || recField.value === profilesData["bourso_ia"].recruiterDefault) {
+      recField.value = data.recruiterDefault;
+  }
+  
+  document.getElementById('profileTextEdit').value = data.profil;
+  updateProfileText();
+
+  const sk = document.getElementById('cv-skills');
+  sk.innerHTML = data.skills.map(skill =>
+    `<div style="margin-bottom: 5px;"><strong>${skill.cat} : </strong> <span style="color: var(--ink2);">${skill.items}</span></div>`
+  ).join('');
+
+  document.getElementById('cv-experiences').innerHTML = data.exps;
+  document.getElementById('cv-projects').innerHTML = data.projects;
+  
+  document.getElementById('lm-intro-paragraph').innerHTML = data.lmIntro;
+  document.getElementById('lm-specialty-paragraph').innerHTML = data.lmParagraph;
+  document.getElementById('lm-closing-paragraph').innerHTML = data.lmClosing;
+
+  updateCoverLetter();
+  document.getElementById('analysis-card').style.display = 'none';
+}
+
+function updateTitle() {
+  const title = document.getElementById('jobTitle').value;
+  document.getElementById('cv-title-line').innerText = title;
+  document.getElementById('lm-subject-title').innerText = title;
+}
+
+function updateCoverLetter() {
+  const company = document.getElementById('companyName').value || "[Entreprise]";
+  const recruiter = document.getElementById('recruiterName').value;
+
+  const elements = document.querySelectorAll('.lm-company-name');
+  elements.forEach(el => el.innerText = company);
+
+  const recipientDiv = document.getElementById('lm-recipient');
+  const salutation = document.getElementById('lm-salutation');
+  const salutationEnd = document.getElementById('lm-salutation-end');
+
+  if(recruiter) {
+    recipientDiv.innerHTML = `À l'attention de / du ${recruiter}<br><strong style="font-size: 14px;">${company}</strong>`;
+    salutation.innerText = `Madame, Monsieur,`;
+    salutationEnd.innerText = `Madame, Monsieur`;
+  } else {
+    recipientDiv.innerHTML = `À l'attention de l'équipe recrutement<br><strong style="font-size: 14px;">${company}</strong>`;
+    salutation.innerText = `Madame, Monsieur,`;
+    salutationEnd.innerText = `Madame, Monsieur`;
+  }
+}
+
+function normalizeText(text) { return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function escapeRegExp(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function analyzeAndHighlight() {
+  switchView('cv'); 
+  const rawJobDesc = document.getElementById('jobDesc').value;
+  if (!rawJobDesc.trim()) { alert("Collez une offre d'emploi pour l'analyse."); return; }
+
+  const jobDesc = normalizeText(rawJobDesc);
+  const keywordsMap = {
+    // Shared / Base
+    "python": ["python"],
+    "sql": ["sql", "requêtage sql", "nosql", "no sql"],
+    "calcul distribue": ["spark", "pyspark", "hadoop", "hdfs"],
+    
+    // Big Data Offer
+    "scala": ["scala"],
+    "hive": ["hive"],
+    "airflow": ["airflow"],
+    "datamarts": ["datamarts", "datamart"],
+    "reporting": ["reporting"],
+    "pipelines batch": ["batch", "pipelines de données batch", "pipelines batch"],
+    "data quality": ["contrôles qualités", "dq", "data quality", "nettoyage", "qualite"],
+    "agile / cycle v": ["agile", "cycle v", "hybride", "kanban"],
+    "banque / finance": ["banque de détail", "finance", "risques", "risque"],
+    "run": ["suivi du run", "run", "maintenance"],
+    
+    // IA Offer
+    "azure": ["azure", "azure ai", "azure openai", "cloud"],
+    "databricks": ["databricks"],
+    "fastapi": ["fastapi", "api"],
+    "terraform": ["terraform", "infra as code"],
+    "devops / ci-cd": ["ci/cd", "devops", "iaops", "containers", "docker"],
+    "genai & llm": ["ia générative", "genia", "llm", "chatbot"],
+    "machine learning": ["machine learning", "ml", "modélisation", "modélisation ml"],
+    "fraude & risques": ["fraude", "anti-blanchiment", "risque de modèle"]
+  };
+
+  let matchedKeywords = [];
+  Object.keys(keywordsMap).forEach(key => {
+    if (keywordsMap[key].some(v => new RegExp('\\b' + escapeRegExp(v) + '\\b').test(jobDesc))) matchedKeywords.push(key);
+  });
+
+  const cvText = normalizeText(document.getElementById('cv-container').innerText);
+  let matchedInCV = matchedKeywords.filter(kw => keywordsMap[kw].some(v => new RegExp('\\b' + escapeRegExp(v) + '\\b').test(cvText)));
+  
+  pendingKeywordsToInject = matchedKeywords.filter(kw => !matchedInCV.includes(kw));
+  
+  const score = matchedKeywords.length === 0 ? 0 : (matchedInCV.length / matchedKeywords.length) * 100;
+
+  loadProfile(); 
+  
+  ['cv-profil', 'cv-skills', 'cv-projects', 'cv-experiences', 'cv-education'].forEach(id => {
+    let el = document.getElementById(id);
+    if (!el) return;
+    let text = el.innerHTML;
+    matchedInCV.forEach(kw => {
+      keywordsMap[kw].forEach(v => { 
+        text = text.replace(new RegExp('(\\b' + escapeRegExp(v) + '\\b)', 'gi'), '<span class="highlight">$1</span>'); 
+      });
+    });
+    el.innerHTML = text;
+  });
+
+  const card = document.getElementById('analysis-card');
+  card.style.display = 'block';
+  
+  const scoreText = document.getElementById('score-text');
+  const scoreBar = document.getElementById('score-bar');
+  
+  scoreText.innerText = `${score.toFixed(0)}%`;
+  setTimeout(() => { scoreBar.style.width = `${score}%`; }, 100);
+  
+  if (score >= 80) {
+    scoreBar.style.backgroundColor = 'var(--success)';
+    scoreText.style.color = 'var(--success)';
+  } else if (score >= 50) {
+    scoreBar.style.backgroundColor = 'var(--warning)';
+    scoreText.style.color = 'var(--warning)';
+  } else {
+    scoreBar.style.backgroundColor = 'var(--danger)';
+    scoreText.style.color = 'var(--danger)';
+  }
+
+  document.getElementById('found-keywords').innerHTML = `<span style="font-size:12px; color:var(--success); font-weight: 600;">✅ Déjà dans le CV : ${matchedInCV.join(', ') || 'Aucun'}</span>`;
+  document.getElementById('missed-keywords').innerHTML = `<span style="font-size:12px; color:var(--danger); font-weight: 600;">❌ Manquant : ${pendingKeywordsToInject.join(', ') || 'Aucun'}</span>`;
+
+  const injectBtn = document.getElementById('btn-inject');
+  if(pendingKeywordsToInject.length > 0) {
+      injectBtn.style.display = 'block';
+  } else {
+      injectBtn.style.display = 'none';
+  }
+}
+
+function injectMissingKeywords() {
+  if (pendingKeywordsToInject.length === 0) return;
+
+  const skillsUl = document.getElementById('cv-skills');
+  const div = document.createElement('div');
+  div.style.marginBottom = "5px";
+  div.className = "injected-skill";
+  
+  const formattedKeywords = pendingKeywordsToInject.map(k => k.charAt(0).toUpperCase() + k.slice(1)).join(' | ');
+  
+  div.innerHTML = `<strong>Mots-clés ciblés : </strong> <span style="color: var(--ink2);">${formattedKeywords}</span>`;
+  skillsUl.appendChild(div);
+
+  document.getElementById('score-text').innerText = `100% (Optimisé !)`;
+  document.getElementById('score-text').style.color = 'var(--success)';
+  document.getElementById('score-bar').style.width = `100%`;
+  document.getElementById('score-bar').style.backgroundColor = 'var(--success)';
+  document.getElementById('missed-keywords').innerHTML = `<span style="font-size:12px; color:var(--success); font-weight: 600;">✨ Tous les mots-clés de l'offre ont été intégrés.</span>`;
+  document.getElementById('btn-inject').style.display = 'none';
+  
+  pendingKeywordsToInject = [];
+}
+
+function generatePDF() {
+  const containerId = currentView === 'cv' ? 'cv-container' : 'lm-container';
+  const container = document.getElementById(containerId);
+  
+  const originalHTML = container.innerHTML;
+  if(currentView === 'cv') {
+      container.innerHTML = container.innerHTML.replace(/<span class="highlight">(.*?)<\/span>/gi, '<strong>$1</strong>');
+  }
+
+  const cvView = document.getElementById('cv-container');
+  const lmView = document.getElementById('lm-container');
+  
+  if (currentView === 'cv') {
+    lmView.style.display = 'none';
+  } else {
+    cvView.style.display = 'none';
+  }
+
+  const originalTitle = document.title;
+  const company = document.getElementById('companyName').value.replace(/\s+/g, '_') || 'Entreprise';
+  const userName = document.getElementById('userFullName').value.replace(/\s+/g, '_') || 'Candidat';
+  const prefix = currentView === 'cv' ? 'CV_' : 'LM_';
+  document.title = `${prefix}${userName}_${company}`;
+
+  window.print();
+
+  document.title = originalTitle;
+  container.innerHTML = originalHTML; 
+  
+  if (currentView === 'cv') {
+    lmView.style.display = 'none';
+    cvView.style.display = 'flex'; 
+  } else {
+    cvView.style.display = 'none';
+    lmView.style.display = 'block'; 
+  }
+}
+</script>
+</body>
+</html>

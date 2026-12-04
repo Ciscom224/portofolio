@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Générateur de Candidature ATS</title>
+  <title>Générateur de Candidature ATS CDI</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Thème Bleu Tech (Data/IT) */
       --primary: #1d4ed8; 
       --primary-hover: #1e3a8a;
       --bg: #f1f5f9;
@@ -35,7 +34,6 @@
       box-sizing: border-box;
     }
 
-    /* === PANNEAU DE CONTRÔLE === */
     .panel {
       background: white;
       padding: 25px;
@@ -64,7 +62,6 @@
     
     #analysis-card { display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: white; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);}
 
-    /* === PANNEAU DE PRÉVISUALISATION === */
     .preview { 
       flex: 2; background: #e2e8f0; overflow-y: auto; overflow-x: auto;
       padding: 30px; display: block; text-align: center; border-radius: 12px;
@@ -78,50 +75,44 @@
     .view-btn { background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 6px; }
     .view-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 5px rgba(29, 78, 216, 0.3); }
 
-    /* === FORMAT A4 OPTIMISÉ ATS (COLONNE UNIQUE) === */
     .a4-page {
       background: white; width: 210mm; min-height: 297mm; box-sizing: border-box;
       box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05); 
-      padding: 18mm 20mm; /* Marges classiques Word */
+      padding: 18mm 20mm;
       margin: 0 auto; position: relative; display: flex; flex-direction: column; text-align: left;
     }
 
-    /* En-tête centré type DOCX */
     .cv-header-classic { text-align: center; margin-bottom: 20px; }
-    .cv-title-classic { font-size: 13.5px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; color: var(--primary); }
-    .cv-name-classic { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+    .cv-title-classic { font-size: 14px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; color: var(--primary); }
+    .cv-name-classic { font-size: 30px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
     .cv-contact-classic { font-size: 11.5px; color: var(--ink2); line-height: 1.6; }
-    .cv-contact-classic strong { color: var(--ink); }
+    .cv-contact-classic a { color: inherit; text-decoration: none; }
+    .cv-contact-classic a:hover { text-decoration: underline; }
+    .cv-contact-classic strong { color: var(--ink); background: rgba(29, 78, 216, 0.1); padding: 2px 6px; border-radius: 4px; }
 
-    /* Titres de sections */
     .cv-section-classic { margin-bottom: 15px; }
     .cv-section-title-classic {
-      font-size: 13px; font-weight: 800; color: var(--primary); text-transform: uppercase;
-      border-bottom: 1.5px solid var(--border); padding-bottom: 3px; margin-bottom: 8px; letter-spacing: 0.5px;
+      font-size: 14px; font-weight: 800; color: var(--primary); text-transform: uppercase;
+      border-bottom: 1.5px solid var(--border); padding-bottom: 3px; margin-bottom: 10px; letter-spacing: 0.5px;
     }
 
-    /* Texte standard */
-    .cv-text { font-size: 11.5px; line-height: 1.5; color: var(--ink); text-align: justify; }
+    .cv-text { font-size: 12px; line-height: 1.55; color: var(--ink); text-align: justify; }
 
-    /* Lignes d'expérience, projets, formation */
-    .cv-line-item { margin-bottom: 9px; }
-    .cv-line-header { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; margin-bottom: 3px; }
+    .cv-line-item { margin-bottom: 10px; }
+    .cv-line-header { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 3px; }
     .cv-line-title { font-weight: 700; color: var(--ink); }
     .cv-line-date { font-weight: 600; color: var(--ink3); font-size: 11px;}
-    .cv-line-desc { font-size: 11px; color: var(--ink2); line-height: 1.5; }
+    .cv-line-desc { font-size: 11.5px; color: var(--ink2); line-height: 1.5; }
     
-    /* Footer CV */
     .cv-footer { margin-top: auto; padding-top: 15px; border-top: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; gap: 15px;}
-    .cv-footer-text { font-size: 10px; color: #64748b; text-align: left;}
+    .cv-footer-text { font-size: 10.5px; color: #64748b; text-align: left;}
     #qrcode { flex-shrink: 0; }
-    #qrcode img { width: 50px; height: 50px; }
+    #qrcode img { width: 45px; height: 45px; }
 
-    /* Animations ATS */
     @keyframes pulse-bg { 0% { background-color: #fef08a; } 100% { background-color: transparent; } }
     .highlight { background-color: rgba(29, 78, 216, 0.15); color: var(--ink); font-weight: 700; padding: 0 3px; border-radius: 3px; }
     .injected-skill { color: var(--primary); font-weight: 600; animation: pulse-bg 3s ease-out; }
 
-    /* === LETTRE DE MOTIVATION === */
     #lm-container { display: none; font-size: 12.5px; line-height: 1.6; color: var(--ink); }
     .lm-header-sender { margin-bottom: 30px; }
     .lm-header-recipient { text-align: right; margin-bottom: 30px; font-weight: bold; }
@@ -130,7 +121,6 @@
     .lm-body p { margin-bottom: 15px; text-align: justify; }
     .lm-signature { margin-top: 40px; text-align: right; font-weight: bold; font-size: 13px;}
 
-    /* === RESPONSIVE ET IMPRESSION === */
     @media screen and (max-width: 1024px) {
       body { flex-direction: column; height: auto; min-height: 100vh; padding: 10px; }
       .panel { width: 100%; max-width: 100%; box-sizing: border-box; }
@@ -160,16 +150,15 @@
 
   <!-- PANNEAU DE CONTRÔLE -->
   <div class="panel controls">
-    <h3>⚙️ Configuration Candidature</h3>
+    <h3>⚙️ Configuration Candidature Diplômé</h3>
     
-    <!-- IDENTITÉ ÉDITABLE -->
     <label>1. Informations Personnelles (Éditable)</label>
     <div class="input-row">
       <div style="flex: 1;">
         <input type="text" id="userFullName" value="Mamadou CISSÉ" placeholder="Prénom NOM" oninput="updateIdentity()">
       </div>
       <div style="flex: 1;">
-        <input type="text" id="userPhone" value="06 52 63 53 40" placeholder="Téléphone" oninput="updateIdentity()">
+        <input type="text" id="userPhone" value="07 44 86 82 11" placeholder="Téléphone" oninput="updateIdentity()">
       </div>
     </div>
     <div class="input-row">
@@ -181,7 +170,7 @@
       </div>
     </div>
 
-    <label for="profileSelect">2. Spécialité du Profil</label>
+    <label for="profileSelect">2. Spécialité du Profil CDI</label>
     <select id="profileSelect" onchange="loadProfile()">
       <option value="engineer">Data Engineer / Architecte Big Data</option>
       <option value="scientist">Data Scientist / IA Engineer</option>
@@ -213,7 +202,6 @@
       <button class="btn-success" onclick="generatePDF()">📥 Imprimer / PDF</button>
     </div>
 
-    <!-- RÉSULTAT ANALYSE ATS -->
     <div id="analysis-card">
       <h4 style="margin: 0 0 10px 0; color: var(--text);">Score de compatibilité : <span id="score-text">0%</span></h4>
       <div style="background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 15px;">
@@ -233,49 +221,42 @@
       <button id="btn-lm" class="view-btn" onclick="switchView('lm')">✉️ Aperçu Lettre</button>
     </div>
 
-    <!-- PAGE CV (FORMAT CLASSIQUE COLONNE UNIQUE) -->
     <div id="cv-container" class="a4-page">
       
-      <!-- EN-TÊTE -->
       <div class="cv-header-classic">
         <div class="cv-title-classic" id="cv-title-line">DATA ENGINEER / ARCHITECTE DATA</div>
         <div class="cv-name-classic" id="cv-name-display">Mamadou CISSÉ</div>
         <div class="cv-contact-classic">
-          Île-de-France | <span id="cv-phone-display">06 52 63 53 40</span> | <span id="cv-email-display">mamadouciss224e@gmail.com</span> | <span id="cv-linkedin-display">linkedin.com/in/cissemamadou</span> | <strong>Disponible : Déc. 2026 (Recherche CDI)</strong>
+          Île-de-France | <span id="cv-phone-display">07 44 86 82 11</span> | <a id="cv-email-display" href="mailto:mamadouciss224e@gmail.com">mamadouciss224e@gmail.com</a> | <a id="cv-linkedin-display" href="https://linkedin.com/in/cissemamadou" target="_blank">linkedin.com/in/cissemamadou</a><br>
+          <strong>Recherche CDI - Disponible immédiatement</strong>
         </div>
       </div>
 
-      <!-- INFORMATIONS (PROFIL) -->
       <div class="cv-section-classic">
-        <div class="cv-section-title-classic">INFORMATIONS</div>
+        <div class="cv-section-title-classic">PROFIL</div>
         <p class="cv-text" id="cv-profil"></p>
       </div>
 
-      <!-- COMPÉTENCES -->
       <div class="cv-section-classic">
-        <div class="cv-section-title-classic">COMPÉTENCES</div>
+        <div class="cv-section-title-classic">COMPÉTENCES TECHNIQUES</div>
         <div id="cv-skills" class="cv-text"></div>
       </div>
 
-      <!-- EXPÉRIENCES PROFESSIONNELLES -->
       <div class="cv-section-classic">
         <div class="cv-section-title-classic">EXPÉRIENCES PROFESSIONNELLES</div>
         <div id="cv-experiences"></div>
       </div>
 
-      <!-- PROJETS -->
       <div class="cv-section-classic">
-        <div class="cv-section-title-classic">PROJETS ACADÉMIQUES & ARCHITECTURES</div>
+        <div class="cv-section-title-classic">PROJETS D'INGÉNIERIE & RECHERCHE</div>
         <div id="cv-projects"></div>
       </div>
 
-      <!-- FORMATION -->
       <div class="cv-section-classic">
-        <div class="cv-section-title-classic">FORMATION</div>
+        <div class="cv-section-title-classic">FORMATION ACADÉMIQUE</div>
         <div id="cv-education"></div>
       </div>
       
-      <!-- FOOTER -->
       <div class="cv-footer">
         <div id="qrcode"></div>
         <div class="cv-footer-text">
@@ -286,35 +267,33 @@
 
     </div>
 
-    <!-- PAGE LETTRE DE MOTIVATION -->
     <div id="lm-container" class="a4-page" style="display:none;">
       <div class="lm-header-sender">
-        <strong id="lm-name-display">Mamadou CISSÉ</strong><br>
+        <strong id="lm-name-display" style="font-size: 14px;">Mamadou CISSÉ</strong><br>
         Île-de-France<br>
-        <span id="lm-email-display">mamadouciss224e@gmail.com</span><br>
-        <span id="lm-phone-display">06 52 63 53 40</span>
+        <span id="lm-email-display-text">mamadouciss224e@gmail.com</span><br>
+        <span id="lm-phone-display">07 44 86 82 11</span>
       </div>
       
       <div class="lm-header-recipient" id="lm-recipient">
         À l'attention de l'équipe recrutement<br>
-        <strong>[Entreprise]</strong>
+        <strong style="font-size: 14px;">[Entreprise]</strong>
       </div>
 
-      <!-- DATE AUTOMATIQUE -->
       <div class="lm-date" id="lm-date"></div>
 
-      <div class="lm-subject">Objet : Candidature au poste de <span id="lm-subject-title"></span> (Recherche de CDI)</div>
+      <div class="lm-subject">Objet : Candidature au poste de <span id="lm-subject-title"></span> (CDI)</div>
 
       <div class="lm-body">
         <p id="lm-salutation">Madame, Monsieur,</p>
         
-        <p>Bientôt diplômé du Master DataScale (Ingénierie des Données et Big Data) à l'Université Paris-Saclay, je suis à la recherche d'un premier poste en CDI à partir de décembre 2026. Souhaitant évoluer dans un environnement technique exigeant, j'aimerais mettre l'expertise acquise lors de mon stage de fin d'études au service des équipes de <strong class="lm-company-name">[Entreprise]</strong>.</p>
+        <p>Récemment diplômé du Master DataScale (Ingénierie des Données et Big Data) de l'Université Paris-Saclay, je suis activement à la recherche d'un premier poste en CDI. Ayant éprouvé mes compétences au travers de problématiques concrètes d'industrialisation et de gouvernance de la donnée, je souhaite m'investir durablement au sein des équipes technologiques de <strong class="lm-company-name">[Entreprise]</strong>.</p>
         
         <p id="lm-specialty-paragraph"></p>
         
-        <p>Au-delà de ma maîtrise technique, je suis reconnu pour ma rigueur scientifique, ma capacité à structurer des projets complexes et mon esprit d'équipe. Rejoindre <strong class="lm-company-name">[Entreprise]</strong> représente pour moi l'opportunité d'industrialiser des solutions à forte valeur ajoutée, tout en vous apportant mon dynamisme et mon exigence de qualité.</p>
+        <p>Mon parcours croise l'exigence mathématique et la rigueur du génie logiciel. Au-delà de ma maîtrise technique, j'attache une importance capitale à la Data Quality et à la fiabilité des architectures en production. Rejoindre <strong class="lm-company-name">[Entreprise]</strong> représente pour moi l'opportunité de concevoir des solutions scalables à forte valeur ajoutée, tout en apportant mon autonomie et mon esprit d'initiative à vos projets stratégiques.</p>
         
-        <p>Je me tiens à votre entière disposition pour un entretien afin d'échanger plus en détail sur la manière dont mon profil répond à vos enjeux technologiques. Dans cette attente, je vous prie d'agréer, <span id="lm-salutation-end">Madame, Monsieur</span>, l'expression de mes salutations distinguées.</p>
+        <p>Je me tiens à votre entière disposition pour un entretien afin de détailler la manière dont mes compétences répondront à vos enjeux. Dans cette attente, je vous prie d'agréer, <span id="lm-salutation-end">Madame, Monsieur</span>, l'expression de mes salutations distinguées.</p>
       </div>
 
       <div class="lm-signature" id="lm-signature-display">Mamadou CISSÉ</div>
@@ -323,7 +302,6 @@
   </div>
 
 <script>
-// --- INITIALISATION ---
 const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
 document.getElementById('lm-date').innerText = "Fait en Île-de-France, le " + new Date().toLocaleDateString('fr-FR', dateOptions);
 
@@ -331,7 +309,6 @@ let currentView = 'cv';
 let qrCodeInstance = null; 
 let pendingKeywordsToInject = []; 
 
-// --- DONNÉES COMMUNES (Format PIPE pour ATS) ---
 const educationData = `
   <div class="cv-line-item">
     <div class="cv-line-header">
@@ -357,31 +334,23 @@ const allProjectsData = `
   <div class="cv-line-item">
     <div class="cv-line-header">
       <span class="cv-line-title">Smart Grid Graph RAG Architecture</span>
-      <span class="cv-line-date">Projet 2026</span>
+      <span class="cv-line-date">2026</span>
     </div>
-    <div class="cv-line-desc">Neo4j | GPT-4 | LangChain | Python — Architecture RAG couplant graphes de connaissances et LLM pour réduire les hallucinations grâce à l’ancrage dans des données réelles.</div>
+    <div class="cv-line-desc">Neo4j | GPT-4 | LangChain | Python — Conception d'une architecture RAG couplant graphes de connaissances et LLM pour une interrogation sémantique fiable sans hallucination.</div>
   </div>
   <div class="cv-line-item">
     <div class="cv-line-header">
-      <span class="cv-line-title">Analyse Financière Temps Réel</span>
-      <span class="cv-line-date">Projet 2026</span>
+      <span class="cv-line-title">Architecture Lambda : Analyse Financière Temps Réel</span>
+      <span class="cv-line-date">2026</span>
     </div>
-    <div class="cv-line-desc">Kafka | Spark | Kibana — Architecture de streaming (ETL) pour la collecte de données à haute fréquence et calcul d’indicateurs financiers en temps réel.</div>
-  </div>
-  <div class="cv-line-item">
-    <div class="cv-line-header">
-      <span class="cv-line-title">NLP & Vision Transformers</span>
-      <span class="cv-line-date">Projet 2026</span>
-    </div>
-    <div class="cv-line-desc">Hugging Face | SQuAD | Python — Fine-tuning de modèles d'IA générative pour du Question-Answering et optimisation de pipeline OCR.</div>
+    <div class="cv-line-desc">Kafka | Spark | Kibana — Implémentation d'un pipeline d'ingestion (ETL) à haute fréquence et calcul distribué d’indicateurs financiers en temps réel.</div>
   </div>
 `;
 
-// --- DONNÉES DES PROFILS (Orientés Stage de fin d'études -> Recherche CDI) ---
 const profilesData = {
   engineer: {
-    title: "DATA ENGINEER / ARCHITECTE DATA",
-    profil: "Futur diplômé du Master DataScale (Paris-Saclay), j'effectue actuellement mon stage de fin d'études en tant que Data Engineer chez BoursoBank. Dans le cadre de l'amélioration d'une offre Master Data Management (MDM), je déploie mon expertise en gouvernance, ingestion (Kafka) et traitement distribué (Spark/Scala, Airflow). Je recherche un premier CDI à partir de décembre 2026 pour industrialiser vos pipelines et garantir la Data Quality de vos référentiels stratégiques.",
+    title: "INGÉNIEUR DATA / ARCHITECTE DATA",
+    profil: "Diplômé du Master DataScale (Paris-Saclay) en Ingénierie des Données, j'ai récemment consolidé mon expertise chez BoursoBank sur le déploiement d'architectures MDM. Spécialiste de la gouvernance, de l'ingestion (Kafka) et du traitement distribué (Spark/Scala, Airflow), j'accompagne l'industrialisation des pipelines de la conception à la production. Orienté résultats, je recherche un poste en CDI pour fiabiliser et scaler vos infrastructures Data.",
     skills: [
       { cat: "Big Data & Cloud", items: "PySpark | Scala | Kafka | Hadoop | GCP | HDFS" },
       { cat: "Gouvernance & MDM", items: "Data Quality | Data Contracts | MDM | Kibana | Elastic Stack" },
@@ -390,24 +359,24 @@ const profilesData = {
     exps: `
       <div class="cv-line-item">
         <div class="cv-line-header">
-          <span class="cv-line-title">BoursoBank (DSI) – Data Engineer (Stage de fin d'études)</span>
-          <span class="cv-line-date">2025 - Présent</span>
+          <span class="cv-line-title">BoursoBank (DSI) – Data Engineer</span>
+          <span class="cv-line-date">Juin. 2026 - Nov 2026</span>
         </div>
-        <div class="cv-line-desc">Amélioration de l'offre Master Data Management (MDM) | Mise en place de l'architecture DaaS | Automatisation des règles de Data Quality via Spark (Scala) | Orchestration des pipelines sous Airflow | Monitoring proactif (score qualité, alerting) sur Elastic Stack (Kibana).</div>
+        <div class="cv-line-desc">Développement technique de l'offre Master Data Management (MDM) et architecture DaaS | Automatisation des règles de Data Quality via Spark (Scala) | Orchestration des pipelines sous Airflow | Monitoring proactif (alerting) sur Elastic Stack (Kibana).</div>
       </div>
       <div class="cv-line-item">
         <div class="cv-line-header">
-          <span class="cv-line-title">OCP Group – Data Engineer (Stage)</span>
+          <span class="cv-line-title">OCP Group – Data Engineer</span>
           <span class="cv-line-date">Févr. 2023 - Juin 2023</span>
         </div>
-        <div class="cv-line-desc">Ingestion IoT massive (+1 TB/jour) via PySpark et l'écosystème Hadoop | Industrialisation de flux MLOps via Docker | Conception d'API robustes.</div>
+        <div class="cv-line-desc">Ingestion IoT massive (+1 TB/jour) via PySpark et l'écosystème Hadoop | Industrialisation de flux MLOps via Docker | Conception d'API robustes pour les modèles prédictifs.</div>
       </div>
     `,
-    lmParagraph: "Mon stage de fin d'études actuel au sein de la DSI de BoursoBank m'a permis de participer activement à l'amélioration technique d'une offre Master Data Management (MDM). J'y ai conçu des architectures Data as a Service (DaaS) fluides, automatisé des règles de Data Quality complexes et industrialisé le traitement de données certifiées via Spark (Scala), Airflow et Kafka. Fort de ces acquis, je suis prêt à m'investir en CDI pour fiabiliser et scaler vos propres infrastructures."
+    lmParagraph: "Au cours de mon stage de fin d'études au sein de la DSI de BoursoBank, j'ai participé activement à l'ingénierie d'une offre Master Data Management (MDM). J'y ai conçu des architectures Data as a Service (DaaS), automatisé des règles de Data Quality complexes et industrialisé le traitement de données certifiées via Spark (Scala), Airflow et Kafka. Disposant d'une véritable culture de la production, je suis prêt à m'engager en CDI pour fiabiliser et faire évoluer vos pipelines de données."
   },
   scientist: {
     title: "DATA SCIENTIST / INGÉNIEUR IA",
-    profil: "Futur diplômé du Master DataScale (Paris-Saclay) et actuellement Data Scientist en stage de fin d'études chez BoursoBank, j'allie la modélisation mathématique à l'ingénierie de la donnée. J'y consolide ma conviction qu'il n'y a pas d'IA performante sans données fiables (MDM, Data Quality). Spécialiste des modèles prédictifs, du NLP (Graph RAG) et du traitement distribué, je recherche un CDI dès décembre 2026 pour concevoir et déployer vos solutions d'IA.",
+    profil: "Diplômé du Master DataScale (Paris-Saclay) en Data Science et IA, j'allie la modélisation mathématique avancée à de solides compétences d'ingénierie. Lors de ma récente expérience chez BoursoBank, j'ai œuvré à la fiabilisation des données (MDM) indispensables aux algorithmes. Spécialiste du Machine Learning, du NLP (Graph RAG) et du traitement distribué, je recherche un CDI pour concevoir et industrialiser vos solutions prédictives.",
     skills: [
       { cat: "Machine Learning", items: "Python (Scikit-learn, PyTorch) | Modèles prédictifs | LSTM | Séries temporelles" },
       { cat: "GenAI & NLP", items: "Graph RAG | LangChain | Neo4j | Hugging Face | LLMs" },
@@ -416,24 +385,24 @@ const profilesData = {
     exps: `
       <div class="cv-line-item">
         <div class="cv-line-header">
-          <span class="cv-line-title">BoursoBank (DSI) – Data Scientist (Stage de fin d'études)</span>
-          <span class="cv-line-date">2025 - Présent</span>
+          <span class="cv-line-title">BoursoBank (DSI) – Big Data Engineer</span>
+          <span class="cv-line-date">Juin. 2026 - Nov. 2026</span>
         </div>
-        <div class="cv-line-desc">Fiabilisation des données sources (MDM) garantissant la pertinence des algorithmes d'IA | Automatisation des règles de Data Quality avec monitoring Kibana | Traitement distribué des référentiels via Spark (Scala) et Airflow.</div>
+        <div class="cv-line-desc">Fiabilisation des référentiels (MDM) pour garantir la pertinence des algorithmes d'IA | Automatisation de la Data Quality avec monitoring Kibana | Traitement distribué des données sources via Spark (Scala) et Airflow.</div>
       </div>
       <div class="cv-line-item">
         <div class="cv-line-header">
-          <span class="cv-line-title">OCP Group – Data Scientist (Stage)</span>
+          <span class="cv-line-title">OCP Group – Data Scientist</span>
           <span class="cv-line-date">Févr. 2023 - Juin 2023</span>
         </div>
-        <div class="cv-line-desc">Conception de modèles de maintenance prédictive (LSTM) avec 94% de précision | Optimisation de l'exploitation industrielle via l'analyse de données complexes | Business Intelligence.</div>
+        <div class="cv-line-desc">Conception et entraînement de modèles de maintenance prédictive (LSTM) atteignant 94% de précision | Analyse exploratoire de données industrielles complexes et Dataviz métier.</div>
       </div>
     `,
-    lmParagraph: "Mon parcours allie mathématiques appliquées et ingénierie de la donnée. Lors de mon stage de fin d'études actuel chez BoursoBank autour d'une offre Master Data Management (MDM), j'ai appris que la performance d'une IA dépend avant tout de la qualité et de la gouvernance des données sources. Ayant automatisé des règles de Data Quality complexes (Spark, Airflow) et mené à bien des projets prédictifs et GenAI (Graph RAG), je souhaite concevoir pour vous des algorithmes innovants en CDI."
+    lmParagraph: "Mon parcours allie modélisation mathématique et ingénierie logicielle. Lors de ma récente expérience chez BoursoBank, j'ai acquis la conviction que la performance de l'IA repose sur la gouvernance des données (MDM). Ayant automatisé des règles de Data Quality (Spark, Airflow) et mené à bien des projets de Deep Learning et d'IA générative (Graph RAG, NLP), je souhaite mettre cette vision transverse à profit pour concevoir et déployer vos algorithmes prédictifs en CDI."
   },
   analyst: {
-    title: "DATA ANALYST / BI ANALYST",
-    profil: "Data Analyst en stage de fin d'études chez BoursoBank et futur diplômé du Master DataScale (Paris-Saclay), je transforme des référentiels complexes en informations stratégiques. Mon rôle actuel se concentre sur l'audit, la Data Quality et la gouvernance (MDM). Maîtrisant le SQL avancé, la modélisation et la Dataviz (Power BI, Kibana), je recherche un CDI à partir de décembre 2026 pour fiabiliser votre patrimoine de données et éclairer vos prises de décision.",
+    title: "DATA ANALYST / ANALYSTE BI",
+    profil: "Diplômé du Master DataScale (Paris-Saclay) en Data Analytics, j'ai récemment évolué chez BoursoBank sur des enjeux d'audit, de Data Quality et de gouvernance (MDM). Je transforme des référentiels complexes en insights fiables et actionnables. Maîtrisant le SQL avancé, la manipulation de données (Pandas) et la Dataviz (Power BI, Kibana), je recherche un poste en CDI pour valoriser votre patrimoine de données.",
     skills: [
       { cat: "Analyse & Modélisation", items: "SQL avancé | Python (Pandas, Numpy) | Statistiques | A/B Testing" },
       { cat: "Gouvernance", items: "Data Quality | Master Data Management (MDM) | Data Contracts | Traçabilité" },
@@ -442,20 +411,20 @@ const profilesData = {
     exps: `
       <div class="cv-line-item">
         <div class="cv-line-header">
-          <span class="cv-line-title">BoursoBank (DSI) – Data Analyst (Stage de fin d'études)</span>
-          <span class="cv-line-date">2025 - Présent</span>
+          <span class="cv-line-title">BoursoBank (DSI) – Data Analyst</span>
+          <span class="cv-line-date">Juin. 2026 - Nov. 2026</span>
         </div>
-        <div class="cv-line-desc">Cartographie des données et définition des règles de gouvernance (Data Contracts) | Automatisation des KPIs de qualité et monitoring proactif via Kibana | Évaluation d'un pilote métier pour structurer l'onboarding de référentiels.</div>
+        <div class="cv-line-desc">Cartographie des données et implémentation de règles de gouvernance (Data Contracts) | Automatisation des KPIs de qualité et création de dashboards de monitoring (Kibana) | Accompagnement métier pour l'onboarding des référentiels.</div>
       </div>
       <div class="cv-line-item">
         <div class="cv-line-header">
-          <span class="cv-line-title">OCP Group – Analyste BI & Données (Stage)</span>
+          <span class="cv-line-title">OCP Group – Analyste BI & Données</span>
           <span class="cv-line-date">Févr. 2023 - Juin 2023</span>
         </div>
-        <div class="cv-line-desc">Création de tableaux de bord interactifs sous Power BI | Suivi de KPIs de performance | Automatisation des reportings hebdomadaires via scripts Python et macros VBA.</div>
+        <div class="cv-line-desc">Extraction, nettoyage et modélisation des données | Création de tableaux de bord interactifs (Power BI) | Suivi des KPIs stratégiques et automatisation de reportings via Python et macros VBA.</div>
       </div>
     `,
-    lmParagraph: "Issu d'une formation croisant l'informatique et l'analyse statistique, je suis passionné par l'art de faire parler des données fiables. Mon stage de fin d'études actuel au sein de la DSI de BoursoBank m'a plongé au cœur des enjeux de Master Data Management (MDM) et de gouvernance. J'y ai conçu des indicateurs de Data Quality automatisés et assuré le monitoring via Kibana. Maîtrisant le SQL complexe et les outils de Dataviz, je souhaite vous accompagner durablement dans la certification de vos données en tant que salarié."
+    lmParagraph: "Issu d'une formation à la croisée de l'informatique et de l'analyse statistique, j'ai développé une expertise forte dans la valorisation de données fiables. Lors de mon stage de fin d'études à la DSI de BoursoBank, je suis intervenu sur la structuration du Master Data Management (MDM). J'y ai conçu des indicateurs de Data Quality automatisés, monitorés via des dashboards interactifs (Kibana). Maîtrisant le requêtage complexe et la Dataviz, je souhaite vous accompagner durablement dans le pilotage de votre activité en tant que collaborateur cadre."
   }
 };
 
@@ -465,35 +434,37 @@ window.onload = function() {
   loadProfile(); 
   qrCodeInstance = new QRCode(document.getElementById("qrcode"), {
     text: encodeURI("https://ciscom224.github.io/portofolio/"),
-    width: 50,
-    height: 50,
+    width: 45,
+    height: 45,
     colorDark : "#0f172a",
     colorLight : "#ffffff",
     correctLevel : QRCode.CorrectLevel.L
   });
 };
 
-// --- LOGIQUE IDENTITÉ ÉDITABLE ---
 function updateIdentity() {
   const name = document.getElementById('userFullName').value || "Prénom NOM";
   const phone = document.getElementById('userPhone').value || "Téléphone";
   const email = document.getElementById('userEmail').value || "Email";
   const linkedin = document.getElementById('userLinkedin').value || "LinkedIn";
 
-  // Mise à jour CV
   document.getElementById('cv-name-display').innerText = name;
   document.getElementById('cv-phone-display').innerText = phone;
-  document.getElementById('cv-email-display').innerText = email;
-  document.getElementById('cv-linkedin-display').innerText = linkedin;
+  
+  const emailEl = document.getElementById('cv-email-display');
+  emailEl.innerText = email;
+  emailEl.href = "mailto:" + email;
 
-  // Mise à jour Lettre de motivation
+  const linkedinEl = document.getElementById('cv-linkedin-display');
+  linkedinEl.innerText = linkedin;
+  linkedinEl.href = linkedin.startsWith('http') ? linkedin : 'https://' + linkedin;
+
   document.getElementById('lm-name-display').innerText = name;
   document.getElementById('lm-phone-display').innerText = phone;
-  document.getElementById('lm-email-display').innerText = email;
+  document.getElementById('lm-email-display-text').innerText = email;
   document.getElementById('lm-signature-display').innerText = name;
 }
 
-// --- LOGIQUE DE L'INTERFACE ---
 function switchView(view) {
   currentView = view;
   document.getElementById('btn-cv').classList.toggle('active', view === 'cv');
@@ -519,7 +490,7 @@ function loadProfile() {
 
   const sk = document.getElementById('cv-skills');
   sk.innerHTML = data.skills.map(skill =>
-    `<div style="margin-bottom: 4px;"><strong>${skill.cat} : </strong> ${skill.items}</div>`
+    `<div style="margin-bottom: 5px;"><strong>${skill.cat} : </strong> <span style="color: var(--ink2);">${skill.items}</span></div>`
   ).join('');
 
   document.getElementById('cv-experiences').innerHTML = data.exps;
@@ -558,7 +529,6 @@ function updateCoverLetter() {
   }
 }
 
-// --- ANALYSE ATS & INJECTION ---
 function normalizeText(text) { return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 function escapeRegExp(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
@@ -648,12 +618,12 @@ function injectMissingKeywords() {
 
   const skillsUl = document.getElementById('cv-skills');
   const div = document.createElement('div');
-  div.style.marginBottom = "4px";
+  div.style.marginBottom = "5px";
   div.className = "injected-skill";
   
   const formattedKeywords = pendingKeywordsToInject.map(k => k.charAt(0).toUpperCase() + k.slice(1)).join(' | ');
   
-  div.innerHTML = `<strong>Mots-clés ciblés : </strong> ${formattedKeywords}`;
+  div.innerHTML = `<strong>Mots-clés ciblés : </strong> <span style="color: var(--ink2);">${formattedKeywords}</span>`;
   skillsUl.appendChild(div);
 
   document.getElementById('score-text').innerText = `100% (Optimisé !)`;
@@ -666,18 +636,15 @@ function injectMissingKeywords() {
   pendingKeywordsToInject = [];
 }
 
-// --- EXPORT PDF NATIVE (ATS-Friendly) ---
 function generatePDF() {
   const containerId = currentView === 'cv' ? 'cv-container' : 'lm-container';
   const container = document.getElementById(containerId);
   
-  // Nettoyer temporairement le HTML pour l'export (enlever le surlignage ATS)
   const originalHTML = container.innerHTML;
   if(currentView === 'cv') {
       container.innerHTML = container.innerHTML.replace(/<span class="highlight">(.*?)<\/span>/gi, '<strong>$1</strong>');
   }
 
-  // Cacher la vue non sélectionnée 
   const cvView = document.getElementById('cv-container');
   const lmView = document.getElementById('lm-container');
   
@@ -687,17 +654,14 @@ function generatePDF() {
     cvView.style.display = 'none';
   }
 
-  // Modifier le titre de la page temporairement pour le nom de fichier PDF
   const originalTitle = document.title;
   const company = document.getElementById('companyName').value.replace(/\s+/g, '_') || 'Entreprise';
   const userName = document.getElementById('userFullName').value.replace(/\s+/g, '_') || 'Candidat';
   const prefix = currentView === 'cv' ? 'CV_' : 'LM_';
   document.title = `${prefix}${userName}_${company}`;
 
-  // Lancer l'impression native du navigateur
   window.print();
 
-  // Tout restaurer après l'impression
   document.title = originalTitle;
   container.innerHTML = originalHTML; 
   
